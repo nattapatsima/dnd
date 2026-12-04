@@ -75,6 +75,11 @@ export function renderPlay(c, state, ui = {}) {
   const hitText = `${hasAdvantage(t) ? '2d20 high' : 'd20'} ${fmt(toHit(c, shot, { assistedAim: t.assistedAim }))}`;
   const con = abilityMod(c.abilities.con);
   const conText = `${con < 0 ? '−' : '+'} ${Math.abs(con)}`;
+  // Fifth stat cell: Climb, else Darkvision, else Size (which then leaves the hit dice row more room).
+  const sizeInGrid = !c.darkvision && !c.climb;
+  let fifthCell = stat('Size', c.size);
+  if (c.darkvision) fifthCell = stat('Darkvision', `${c.darkvision} ft`);
+  else if (c.climb) fifthCell = stat('Climb', `${climbNow(c, t)} ft`);
   const dice = c.hp.hitDice;
   const dieDots = (h) => dots('hit-die', `d${h.die}:`, state.hitDiceSpent[`d${h.die}`] ?? [], (f) => !f, `d${h.die} hit die`);
   let hitDice;
@@ -102,9 +107,9 @@ export function renderPlay(c, state, ui = {}) {
     </div>
     <div class="panel stats">
       ${stat('AC', c.ac + cover)}${stat('Init', fmt(abilityMod(c.abilities.dex)))}${c.effects?.burst ? burstCell(c, t) : stat('Speed', speedNow(c, t))}
-      ${stat('Prof', fmt(profBonus(c.level)))}${!c.darkvision && c.climb ? stat('Climb', `${climbNow(c, t)} ft`) : stat('Darkvision', c.darkvision ? `${c.darkvision} ft` : 'none')}${stat('Passive', passive(c, 'perception'))}
+      ${stat('Prof', fmt(profBonus(c.level)))}${fifthCell}${stat('Passive', passive(c, 'perception'))}
     </div>
-    <div class="row tight"><span class="label">Size ${c.size}</span><span class="label">${hitDice}</span></div>
+    <div class="row tight">${sizeInGrid ? '' : `<span class="label">Size ${c.size}</span>`}<span class="label">${hitDice}</span></div>
   </section>
 
   <section class="col">
