@@ -15,6 +15,12 @@ The readable record of a Build (`Characters/<name>.md` in the DnD workspace). It
 **DM ruling**
 A table decision that overrides or settles the rules for one character, such as a custom weapon or a disallowed trait. A Build lists its DM rulings so they're on hand at the table.
 
+**Backup**
+A file of one character's Table state, exported from its Notes tab. It is the only copy that survives the device losing the sheet's saved data, for example when the Character page's Home Screen icon is removed. Importing it restores that Table state on any device.
+
+**Fresh sheet**
+A Character page opened on a device that has no saved Table state for it: full HP, the starting kit and starting coins. It says so when it opens, so it's never mistaken for the player's own sheet.
+
 **Effect chip**
 A Play-tab toggle for a per-turn feature (Steady Aim, Lengthened Strike, Burst of Speed). While it is on, the numbers it affects (to-hit, reach, speed) show the changed values. It never spends a daily use, and a Long rest turns it off.
 

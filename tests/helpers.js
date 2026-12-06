@@ -13,10 +13,15 @@ export function mem(initial = {}) {
 }
 
 // Mount the app into a detached div, the way js/start.js mounts it on the page.
-export function mountFresh({ storage, character = CHARACTER } = {}) {
+// reload and offer stand in for reloading the page and handing over a backup file.
+export function mountFresh({
+  storage, character = CHARACTER, reload = () => {}, offer = async () => {},
+} = {}) {
   const root = document.createElement('div');
   const store = storage ?? mem();
-  const app = mount(root, { character, storage: store, now: () => new Date('2026-10-30T12:00:00') });
+  const app = mount(root, {
+    character, storage: store, now: () => new Date('2026-10-30T12:00:00'), reload, offer,
+  });
   return { root, storage: store, app };
 }
 

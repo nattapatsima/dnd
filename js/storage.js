@@ -17,6 +17,8 @@ export function storageKeys(c) {
 
 const UNREADABLE = 'Saved data was unreadable, so the sheet started fresh. The old copy was kept.';
 export const NOT_SAVING = "This device isn't saving. Export a backup before closing.";
+// A Fresh sheet: nothing saved for this character on this device (new, or the data was deleted).
+export const FRESH_SHEET = 'No saved sheet on this device. Have a backup? Import it on Notes.';
 const notBackup = (c) => `Not ${/^[AEIOU]/i.test(c.label) ? 'an' : 'a'} ${c.label} backup file`;
 
 const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -35,7 +37,7 @@ export function loadState(storage, c) {
   } catch {
     return { state: defaultState(c), warning: NOT_SAVING };
   }
-  if (raw === null || raw === undefined) return { state: defaultState(c), warning: null };
+  if (raw === null || raw === undefined) return { state: defaultState(c), warning: null, fresh: true };
   let parsed;
   try {
     parsed = JSON.parse(raw);
@@ -109,6 +111,10 @@ export function migrateState(raw, c) {
   }
   for (const field of Object.keys(s.notes)) {
     if (isObject(r.notes) && typeof r.notes[field] === 'string') s.notes[field] = r.notes[field];
+  }
+  // Saves from before version 5 (or a damaged record) count as never backed up.
+  if (isObject(r.backup) && typeof r.backup.at === 'string' && typeof r.backup.mark === 'string') {
+    s.backup = { at: r.backup.at, mark: r.backup.mark };
   }
   return s;
 }

@@ -2,7 +2,7 @@
 import {
   SKILLS, abilityMod, fillNumbers, fmt, hasSpellSlots, passive, saveBonus, skillBonus, skillMark, spellAttack, spellDC, toolBonus, toolsWithTrance,
 } from './derive.js';
-import { dots, esc } from './render-play.js';
+import { dots, esc, messageLine } from './render-play.js';
 
 // Builds with spell slots (full casters) get their own Spells tab; the others keep one combined tab.
 function tabsFor(c) {
@@ -93,12 +93,22 @@ export function renderGear(c, state) {
 ${c.rifle ? `<div class="label">Plus ${c.rifle.shots} in the rifle when loaded · Reload on the Play tab refills it from these</div>` : ''}`;
 }
 
-export function renderNotes(c, state, ui = {}) {
+// "6 Dec", with the year when it isn't this year; "never" when no Backup was exported.
+function backupDate(at, now) {
+  if (!at) return 'never';
+  const date = new Date(at);
+  if (Number.isNaN(date.getTime())) return 'never';
+  const year = date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' };
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...year });
+}
+
+export function renderNotes(c, state, ui = {}, now = new Date()) {
   const n = state.notes;
   return `<div class="notes-grid"><input data-note="name" placeholder="Character name" value="${esc(n.name)}"><input data-note="alignment" placeholder="Alignment" value="${esc(n.alignment)}"></div>
 <textarea data-note="bio" rows="4" placeholder="Appearance, personality, backstory">${esc(n.bio)}</textarea>
 <textarea data-note="session" rows="9" placeholder="Session notes: names, quests, loot">${esc(n.session)}</textarea>
-<div class="row backup"><span class="btnrow"><button data-action="export">Export backup</button><button data-action="import">Import backup</button></span><span class="label">v${c.buildVersion} · level ${c.level}</span></div>
-<div id="message" class="label msg" role="status"><span>${esc(ui.message ?? '')}</span>${ui.canUndo ? '<button class="link" data-action="undo">Undo</button>' : ''}</div>
+<div class="row backup"><span class="btnrow"><button data-action="export">Export backup</button><button data-action="import">Import backup</button></span><span class="label">Last backup: ${esc(backupDate(state.backup?.at, now))} · v${c.buildVersion} · level ${c.level}</span></div>
+<div class="label">Removing the Home Screen icon deletes this sheet's saved data. Export first.</div>
+${messageLine(ui)}
 <input type="file" id="import-file" accept=".json,application/json" hidden>`;
 }

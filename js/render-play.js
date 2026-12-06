@@ -21,6 +21,15 @@ export function dots(action, argPrefix, flags, filled, label) {
   )).join('');
 }
 
+// The message line under the rest buttons (and on Notes): the latest message, Undo when it can
+// be undone, and Reload once a new version of the app is ready.
+export function messageLine(ui = {}) {
+  const text = ui.message || (ui.update ? 'New version ready' : '');
+  return `<div id="message" class="label msg" role="status"><span>${esc(text)}</span>`
+    + `${ui.canUndo ? '<button class="link" data-action="undo">Undo</button>' : ''}`
+    + `${ui.update ? `<button class="link" data-action="reload-app">${ui.message ? 'Update' : 'Reload'}</button>` : ''}</div>`;
+}
+
 const stat = (label, value) => `<div><div class="label">${label}</div><b>${value}</b></div>`;
 
 // Burst of Speed: the Speed cell itself is the toggle, so it costs no extra height.
@@ -142,7 +151,7 @@ export function renderPlay(c, state, ui = {}) {
 ${c.shadowBind ? shadowBindPanel(c, state) : ''}
 ${c.trance ? trancePanel(state) : ''}
     <div class="btnrow rest"><button data-action="short-rest">Short rest</button><button data-action="long-rest">Long rest</button></div>
-    <div id="message" class="label msg" role="status"><span>${esc(ui.message ?? '')}</span>${ui.canUndo ? '<button class="link" data-action="undo">Undo</button>' : ''}</div>
+    ${messageLine(ui)}
   </section>
 </div>
 

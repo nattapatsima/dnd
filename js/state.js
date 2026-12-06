@@ -4,7 +4,13 @@ import { effectKeys, resourceMax } from './derive.js';
 // 2: hit dice are tracked per die type ({ d8: [...], d10: [...] }).
 // 3: arrows replaced by rifle shots (shotsFired flags) and spare bullets; conditions and exhaustion removed.
 // 4: Shadow Bind choice (bind) and the Trance second pick (trancePick); coldStrike toggle became bind.
-export const STATE_VERSION = 4;
+// 5: backup record: when the last Backup was exported, and the gear, pack and coins at that moment.
+export const STATE_VERSION = 5;
+
+// Loot (gear, pack and coins) as one comparable string, to tell whether it changed since a Backup.
+// Coin order comes from the build's starting coins, which is the same for every save of it.
+const lootMark = (s) => JSON.stringify({ gear: s.gear, coins: s.coins });
+export const BACKUP_REMINDER = 'Loot changed since last backup: export on Notes.';
 
 const flags = (n) => Array(n).fill(false);
 const clearedSaves = () => ({ success: flags(3), failure: flags(3) });
@@ -28,6 +34,8 @@ export function defaultState(c) {
     coins: { ...c.coinDefaults },
     gear: { equipped: [...c.gearDefaults.equipped], pack: [...c.gearDefaults.pack] },
     notes: { name: '', alignment: '', bio: '', session: '' },
+    // at: ISO time of the last exported Backup (null: never); mark: gearMark() at that time.
+    backup: { at: null, mark: null },
   };
   if (c.rifle) {
     s.shotsFired = flags(c.rifle.shots);
@@ -100,7 +108,7 @@ export function reduce(state, action, c) {
       else message = `Short rest: nothing was spent. Spend hit ${hitDieWord(c)}, then use Heal.`;
       return done(message, true);
     }
-    case 'longRest':
+    case 'longRest': {
       s.hp.current = s.hp.max;
       s.hp.temp = 0;
       for (const die of Object.keys(s.hitDiceSpent)) s.hitDiceSpent[die] = s.hitDiceSpent[die].map(() => false);
@@ -110,7 +118,12 @@ export function reduce(state, action, c) {
       s.toggles.assistedAim = false;
       s.toggles.moved = false;
       for (const key of effectKeys(c)) s.toggles[key] = false;
-      return done(`Long rest: HP, hit ${hitDieWord(c)} and daily uses restored.${c.longRestNote ? ` ${c.longRestNote}` : ''}`, true);
+      // Remind to export when the loot moved on since the last Backup
+      // (or since the starting kit, when there never was one).
+      const since = s.backup.mark ?? lootMark(defaultState(c));
+      const remind = lootMark(s) !== since ? ` ${BACKUP_REMINDER}` : '';
+      return done(`Long rest: HP, hit ${hitDieWord(c)} and daily uses restored.${c.longRestNote ? ` ${c.longRestNote}` : ''}${remind}`, true);
+    }
     case 'toggleDeathSave':
       s.deathSaves[action.kind][action.index] = !s.deathSaves[action.kind][action.index];
       return done();
@@ -166,6 +179,9 @@ export function reduce(state, action, c) {
       return done();
     case 'seenBuild':
       s.lastSeenBuild = action.version;
+      return done();
+    case 'backedUp':
+      s.backup = { at: action.at, mark: lootMark(s) };
       return done();
     default:
       throw new Error(`Unknown action: ${action.type}`);

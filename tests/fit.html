@@ -15,6 +15,7 @@ iframe { border: 1px solid #999; display: block; margin-top: 12px; }
 <div id="frames"></div>
 <script type="module">
 import { test, ok, run } from './runner.js';
+import { BACKUP_REMINDER } from '../js/state.js';
 
 // The installed app's usable area on each current iPad in landscape: the screen minus the
 // status bar (24 px, or 20 px on home-button iPads) and the home-indicator inset (20 px).
@@ -44,6 +45,13 @@ function load(page, width, height) {
 }
 
 window.__fit = [];
+// Install the dev service worker first, so every frame starts under it: a page that starts
+// without one is a first install and (rightly) never shows the update prompt.
+test('service worker controls the pages', async () => {
+  await navigator.serviceWorker.register('../sw.js');
+  const reg = await navigator.serviceWorker.ready;
+  ok(reg.active, 'dev service worker active');
+});
 for (const [who, page] of PAGES) for (const [width, height] of SIZES) {
   test(`${who} Play tab fits ${width} × ${height}`, async () => {
     const frame = await load(page, width, height);
@@ -65,9 +73,23 @@ for (const [who, page] of PAGES) for (const [width, height] of SIZES) {
     }
     // Dyme's effect chips, all on (lit Speed cell, longer reach lines).
     for (const key of ['steadyAim', 'lengthened', 'burst']) doc.querySelector(`[data-action="toggle"][data-arg="${key}"]`)?.click();
+    // A new version ready: Reload joins the message line (the page is controlled by the dev worker).
+    const workers = win.navigator.serviceWorker;
+    const updatePrompt = Boolean(workers && workers.controller);
+    if (updatePrompt) workers.dispatchEvent(new Event('controllerchange'));
     doc.querySelector('[data-action="short-rest"]').click();
     doc.querySelector('[data-action="damage"]').click();
     const busy = bottom();
+    // Longest rest message: a long rest with changed gear adds the backup reminder (plus Undo and Reload).
+    doc.querySelector('[data-action="tab"][data-arg="gear"]').click();
+    const pack = doc.querySelector('[data-gear="pack"]');
+    pack.value = `${pack.value}\nRope`;
+    pack.dispatchEvent(new Event('input', { bubbles: true }));
+    doc.querySelector('[data-action="tab"][data-arg="play"]').click();
+    doc.querySelector('[data-action="long-rest"]').click();
+    const restBusy = bottom();
+    const reminderShown = doc.querySelector('#message').textContent.includes(BACKUP_REMINDER);
+    const reloadShown = Boolean(doc.querySelector('[data-action="reload-app"]'));
     const wide = doc.documentElement.scrollWidth;
     const amountFont = parseFloat(win.getComputedStyle(doc.querySelector('#amount')).fontSize);
     const bodyFont = parseFloat(win.getComputedStyle(doc.body).fontSize);
@@ -79,16 +101,19 @@ for (const [who, page] of PAGES) for (const [width, height] of SIZES) {
     win.localStorage.clear();
     const smallTargets = [...doc.querySelectorAll('button, [data-action]')]
       .filter((el) => { const box = el.getBoundingClientRect(); return box.width > 0 && box.height < 44; }).length;
-    const fits = Math.max(calm, busy) + SLACK <= height && wide <= width;
+    const fits = Math.max(calm, busy, restBusy) + SLACK <= height && wide <= width;
     // The tab bar stays one row of 44 px buttons (the bard has six tabs).
     const tabsOneRow = doc.querySelector('.tabs').getBoundingClientRect().height <= 50;
     // Notes tab: the backup buttons stay on one line.
     doc.querySelector('[data-action="tab"][data-arg="notes"]').click();
     const importBtn = doc.querySelector('[data-action="import"]');
     const importOneLine = importBtn && importBtn.getBoundingClientRect().height <= 46;
-    window.__fit.push({ page: who, size: `${width} × ${height}`, fits, calm, busy, wide, smallTargets, amountFont, bodyFont, labelFont, abilityFont, abilityLabelFont, traitsFont, importOneLine, tabsOneRow });
+    window.__fit.push({ page: who, size: `${width} × ${height}`, fits, calm, busy, restBusy, reminderShown, reloadShown, wide, smallTargets, amountFont, bodyFont, labelFont, abilityFont, abilityLabelFont, traitsFont, importOneLine, tabsOneRow });
     frame.remove();
-    ok(fits, `content ends at ${calm}, busy ${busy} (needs ≤ ${height - SLACK}), width ${wide}`);
+    ok(fits, `content ends at ${calm}, busy ${busy}, long rest ${restBusy} (needs ≤ ${height - SLACK}), width ${wide}`);
+    ok(reminderShown, 'long rest with changed gear shows the backup reminder');
+    // These two make sure the busiest screen really had the reminder and Reload in it.
+    ok(updatePrompt && reloadShown, 'Reload prompt shown in the busiest state');
     ok(smallTargets === 0, `${smallTargets} touch targets under 44 px`);
     ok(bodyFont >= 16, `body text ${bodyFont} px (needs at least 16 px to read at the table)`);
     ok(labelFont >= 13, `labels ${labelFont} px (needs at least 13 px)`);
