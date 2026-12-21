@@ -121,8 +121,11 @@ export function damageText(c, attack, { compact = false } = {}) {
   return compact ? `${dice.join('+')}${sign}${Math.abs(m)}` : `${dice.join(' + ')} ${sign} ${Math.abs(m)}`;
 }
 
-// Effect chips a build declares (Dyme: Steady Aim, Lengthened Strike, Burst of Speed).
-const EFFECT_KEYS = ['steadyAim', 'lengthened', 'burst'];
+// Effect chips a build declares (Dyme: Steady Aim, Lengthened Strike, Burst of Speed; Zenik: Hex).
+const EFFECT_KEYS = ['steadyAim', 'lengthened', 'burst', 'hex'];
+
+// Extra damage on every attack hit while the Hex chip is on, e.g. '1d6 necrotic'.
+export const hexDamage = (c, t) => (t.hex && c.effects?.hex ? c.effects.hex.damage : '');
 export const effectKeys = (c) => EFFECT_KEYS.filter((key) => c.effects?.[key]);
 
 // Either the Advantage chip or Steady Aim gives Advantage.

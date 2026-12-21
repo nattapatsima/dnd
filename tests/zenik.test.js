@@ -1,6 +1,7 @@
 // Zenik, the Hexblood Monk (Warrior of Shadow): every number here must match Characters/Zenik.md.
 import { test, eq, ok } from './runner.js';
 import { mem, mountFresh, click } from './helpers.js';
+import { reduce } from '../js/state.js';
 import { ZENIK as c } from '../js/characters/zenik.js';
 import { DYME } from '../js/characters/dyme.js';
 import * as d from '../js/derive.js';
@@ -39,7 +40,7 @@ test('Zenik: Focus DC, spell numbers and uses', () => {
 
 test('Zenik: Play tab shows the Monk numbers', () => {
   const h = renderPlay(c, s0, {});
-  for (const want of ['24</span>', 'Darkvision', '120 ft', 'Unarmed Strike or Pipe-baton', 'Unarmed only: Grapple or Shove DC 13', 'baton thrown 20/60']) {
+  for (const want of ['24</span>', 'Darkvision', '120 ft', 'Unarmed Strike or Pipe-baton', 'Unarmed only: Grapple (free hand) or Shove DC 13', 'baton thrown 20/60']) {
     ok(h.includes(want), want);
   }
   ok(!h.includes('{'), 'no unfilled placeholders on Play');
@@ -100,4 +101,37 @@ test("Zenik: an untouched build-1 gear list updates; an edited one is kept", () 
   eq(migrateState(saved(old), c).gear, c.gearDefaults, 'untouched: new lists');
   const edited = { equipped: old.equipped, pack: [...old.pack, 'Stolen ledger'] };
   eq(migrateState(saved(edited), c).gear.pack.at(-1), 'Stolen ledger', 'edited: kept');
+});
+
+test('Zenik: the Hex chip adds 1d6 necrotic to every attack line, and a long rest clears it', () => {
+  ok(!renderPlay(c, s0, {}).includes('necrotic'), 'off: no Hex damage');
+  ok(renderPlay(c, s0, {}).includes('data-arg="hex" aria-pressed="false"'), 'Hex chip shown');
+  const on = reduce(s0, { type: 'toggle', key: 'hex' }, c).state;
+  const h = renderPlay(c, on, {});
+  ok(h.includes('1d6 + 3 bludgeoning + 1d6 necrotic'), 'main card');
+  ok(h.includes('+5 · 1d6+3+1d6') && h.includes('+5 · 1d4+3+1d6'), 'other attacks');
+  ok(!reduce(on, { type: 'longRest' }, c).state.toggles.hex, 'long rest ends Hex');
+  eq(on.uses.hex, s0.uses.hex, 'the chip spends no use');
+});
+
+test('Zenik: Hex picks the ability for Disadvantage; it is kept, and cleared by a long rest', () => {
+  eq(s0.hexAbility, '');
+  ok(!renderPlay(c, s0, {}).includes('data-hex-ability'), 'no picker while Hex is off');
+  let s = reduce(s0, { type: 'toggle', key: 'hex' }, c).state;
+  ok(renderPlay(c, s, {}).includes('Disadv. on…'), 'picker shows with Hex on');
+  s = reduce(s, { type: 'setHexAbility', ability: 'wis' }, c).state;
+  ok(renderPlay(c, s, {}).includes('<option value="wis" selected>Disadv. Wis checks</option>'), 'Wis picked');
+  eq(reduce(s, { type: 'setHexAbility', ability: 'luck' }, c).state.hexAbility, '', 'unknown ability refused');
+  eq(migrateState(JSON.parse(JSON.stringify(s)), c).hexAbility, 'wis', 'kept across reloads');
+  eq(reduce(s, { type: 'longRest' }, c).state.hexAbility, '', 'long rest clears it');
+});
+
+test('Zenik: choosing on the page saves the Hex ability', () => {
+  const storage = mem();
+  const { root } = mountFresh({ character: c, storage });
+  click(root, 'toggle', 'hex');
+  const pick = root.querySelector('[data-hex-ability]');
+  pick.value = 'str';
+  pick.dispatchEvent(new Event('change', { bubbles: true }));
+  eq(JSON.parse(storage.getItem('zenik-sheet/state')).hexAbility, 'str');
 });

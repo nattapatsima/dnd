@@ -71,8 +71,13 @@ for (const [who, page] of PAGES) for (const [width, height] of SIZES) {
       trance.value = 'heavy-crossbow';
       trance.dispatchEvent(new Event('change', { bubbles: true }));
     }
-    // Dyme's effect chips, all on (lit Speed cell, longer reach lines).
-    for (const key of ['steadyAim', 'lengthened', 'burst']) doc.querySelector(`[data-action="toggle"][data-arg="${key}"]`)?.click();
+    // Effect chips, all on: Dyme's (lit Speed cell, longer reach lines) and Zenik's Hex (longer damage lines).
+    for (const key of ['steadyAim', 'lengthened', 'burst', 'hex']) doc.querySelector(`[data-action="toggle"][data-arg="${key}"]`)?.click();
+    const hexPick = doc.querySelector('[data-hex-ability]');
+    if (hexPick) {
+      hexPick.value = 'cha';
+      hexPick.dispatchEvent(new Event('change', { bubbles: true }));
+    }
     // A new version ready: Reload joins the message line (the page is controlled by the dev worker).
     const workers = win.navigator.serviceWorker;
     const updatePrompt = Boolean(workers && workers.controller);

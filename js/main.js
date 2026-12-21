@@ -201,6 +201,7 @@ export function mount(root, {
   root.addEventListener('change', onImport);
   root.addEventListener('change', (event) => {
     if (event.target.dataset && 'trance' in event.target.dataset) dispatch({ type: 'setTrance', id: event.target.value });
+    if (event.target.dataset && 'hexAbility' in event.target.dataset) dispatch({ type: 'setHexAbility', ability: event.target.value });
   });
   window.addEventListener('pagehide', save);
   render();

@@ -1,7 +1,7 @@
 // Build data for Zenik, the Hexblood Monk (Warrior of Shadow). Claude edits this on level-ups; the app never does.
 // Every number shown on the sheet must match Characters/Zenik.md.
 export const ZENIK = {
-  buildVersion: 2,
+  buildVersion: 3,
   id: 'zenik',
   // Saves, backups and the storage probe live under this name. Never change it: saved data would be lost.
   storageId: 'zenik-sheet',
@@ -40,13 +40,16 @@ export const ZENIK = {
       // The pipe-baton and an Unarmed Strike share every number (Martial Arts d6, Dex, bludgeoning).
       id: 'shot', name: 'Unarmed Strike or Pipe-baton', ref: 'Light Hammer|XPHB', martialArts: true,
       kind: 'melee', ability: 'dex', die: '1d6', damageType: 'bludgeoning', main: true,
-      reach: 5, note: 'baton thrown 20/60 · Hex +1d6 necrotic',
-      extraLine: 'Unarmed only: Grapple or Shove DC {dc:dex}',
+      reach: 5, note: 'baton thrown 20/60',
+      extraLine: 'Unarmed only: Grapple (free hand) or Shove DC {dc:dex}',
     },
     { id: 'bonusStrike', name: 'Unarmed Strike, Bonus Action', noRef: 'Unarmed Strike, Martial Arts die', reach: 5, kind: 'melee', ability: 'dex', die: '1d6' },
     // Simple ranged, so not a Monk weapon: its own 1d4 (Finesse, Dex).
     { id: 'dart', name: 'Dart, 20/60', ref: 'Dart|XPHB', kind: 'ranged', ability: 'dex', die: '1d4', range: [20, 60] },
   ],
+
+  // Hex chip on the attack card: +1d6 necrotic on every hit while it is on. It never spends a use.
+  effects: { hex: { damage: '1d6 necrotic' } },
 
   resources: [
     // focus: shown in the Focus panel (middle column) instead of Daily uses.

@@ -100,6 +100,7 @@ export function migrateState(raw, c) {
   if (c.trance && typeof r.trancePick === 'string' && (tranceChoice(r.trancePick).weapon || tranceChoice(r.trancePick).tool)) {
     s.trancePick = r.trancePick;
   }
+  if (c.effects?.hex && ['str', 'dex', 'con', 'int', 'wis', 'cha'].includes(r.hexAbility)) s.hexAbility = r.hexAbility;
   // Gear and coins the player never touched follow the build; anything edited is kept.
   const untouched = (key) => (c.legacyDefaults ?? []).some((d) => same(r[key], d[key]));
   for (const coin of Object.keys(s.coins)) {

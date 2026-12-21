@@ -45,6 +45,8 @@ export function defaultState(c) {
   if (c.shadowBind) s.bind = null;
   // Trance second proficiency: an id from js/trance-options.js, or '' for none.
   if (c.trance) s.trancePick = '';
+  // Hex: the ability whose checks the target makes with Disadvantage ('' until picked).
+  if (c.effects?.hex) s.hexAbility = '';
   return s;
 }
 
@@ -118,6 +120,7 @@ export function reduce(state, action, c) {
       s.toggles.assistedAim = false;
       s.toggles.moved = false;
       for (const key of effectKeys(c)) s.toggles[key] = false;
+      if (c.effects?.hex) s.hexAbility = '';
       // Remind to export when the loot moved on since the last Backup
       // (or since the starting kit, when there never was one).
       const since = s.backup.mark ?? lootMark(defaultState(c));
@@ -137,6 +140,9 @@ export function reduce(state, action, c) {
       // Tapping the bound option again clears it.
       s.bind = s.bind === action.bind ? null : action.bind;
       if (s.bind !== 'cover') s.toggles.moved = false;
+      return done();
+    case 'setHexAbility':
+      s.hexAbility = ['str', 'dex', 'con', 'int', 'wis', 'cha'].includes(action.ability) ? action.ability : '';
       return done();
     case 'setTrance':
       s.trancePick = String(action.id ?? '');

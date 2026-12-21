@@ -1,7 +1,7 @@
 // The Play tab: everything needed for a turn on one landscape screen.
 import {
   SKILLS, abilityMod, attackLabel, fillNumbers, climbNow, coldStrikeBonus, hasAdvantage, reachText, speedNow, coverBonus, damageText, fmt, otherAttacks, passive, profBonus,
-  rangeText, saveBonus, skillBonus, skillMark, sneakDice, toHit,
+  rangeText, saveBonus, skillBonus, skillMark, sneakDice, toHit, hexDamage,
 } from './derive.js';
 import { TRANCE_TOOLS, TRANCE_WEAPONS } from './trance-options.js';
 
@@ -62,6 +62,13 @@ function trancePanel(state) {
     </div>`;
 }
 
+// Hex is on: pick the ability whose checks the target makes with Disadvantage.
+function hexPick(state) {
+  const option = ([k, label]) => `<option value="${k}"${state.hexAbility === k ? ' selected' : ''}>Disadv. ${label} checks</option>`;
+  return `<select class="hex-pick" data-hex-ability aria-label="Hex: Disadvantage on checks with">`
+    + `<option value=""${state.hexAbility ? '' : ' selected'}>Disadv. on…</option>${ABILITIES.map(option).join('')}</select>`;
+}
+
 // Focus Points and what they buy (the Monk): the point dots, then one line per use.
 function focusPanel(c, useRow) {
   const p = c.focusPanel;
@@ -87,6 +94,7 @@ export function renderPlay(c, state, ui = {}) {
   const others = otherAttacks(c, state);
   const cold = coldStrikeBonus(c, state);
   const cover = coverBonus(c, state);
+  const hex = hexDamage(c, t);
   // Spell slots and Focus Points sit in the middle column, the other daily uses in the right one.
   const slots = c.resources.filter((r) => r.slot);
   const useRow = (r) => `<div class="row"><span>${esc(r.name)}</span><span class="dots">${dots('use', `${r.id}:`, state.uses[r.id] ?? [], (f) => !f, r.name)}</span></div>${r.note ? `<div class="label">${esc(r.note)}</div>` : ''}`;
@@ -135,15 +143,15 @@ export function renderPlay(c, state, ui = {}) {
     <div class="panel">
       <div class="label">${{ melee: 'Attack', spell: 'Spell' }[shot.kind] ?? 'Shot'} · ${esc(shot.name)}</div>
       <div class="row"><span>To hit</span><span class="hit">${hitText}</span></div>
-      <div class="row"><span>Damage</span><b>${damageText(c, shot, {})}${shot.damageType ? ` ${esc(shot.damageType)}` : ''}${cold ? ` + ${cold} cold` : ''}</b></div>
+      <div class="row"><span>Damage</span><b>${damageText(c, shot, {})}${shot.damageType ? ` ${esc(shot.damageType)}` : ''}${cold ? ` + ${cold} cold` : ''}${hex ? ` + ${esc(hex)}` : ''}</b></div>
       ${shot.sneak ? `<div class="row"><span>Sneak Attack</span><b>+${sneakDice(c)}</b></div>` : ''}
       <div class="label">${shot.rangeLabel ? esc(shot.rangeLabel) : shot.reach ? esc(reachText(c, shot, t)) : rangeText(shot, { assistedAim: t.assistedAim })} · ${esc(shot.note)}</div>
       ${shot.extraLine ? `<div class="label">${esc(fillNumbers(c, shot.extraLine))}</div>` : ''}
-      <div class="chips">${chip('toggle', 'advantage', 'Advantage', t.advantage)}${hasAssistedAim ? chip('toggle', 'assistedAim', 'Assisted Aim', t.assistedAim) : ''}${c.effects?.steadyAim ? chip('toggle', 'steadyAim', 'Steady Aim', t.steadyAim) : ''}${c.effects?.lengthened ? chip('toggle', 'lengthened', 'Lengthened Strike', t.lengthened) : ''}</div>
+      <div class="chips">${chip('toggle', 'advantage', 'Advantage', t.advantage)}${hasAssistedAim ? chip('toggle', 'assistedAim', 'Assisted Aim', t.assistedAim) : ''}${c.effects?.steadyAim ? chip('toggle', 'steadyAim', 'Steady Aim', t.steadyAim) : ''}${c.effects?.lengthened ? chip('toggle', 'lengthened', 'Lengthened Strike', t.lengthened) : ''}${c.effects?.hex ? chip('toggle', 'hex', 'Hex', t.hex) : ''}${c.effects?.hex && t.hex ? hexPick(state) : ''}</div>
     </div>
     <div class="panel">
       <div class="label">${c.keySpells ? 'Key spells' : 'Other attacks'}</div>
-      ${others.map((a) => `<div class="row"><span>${esc(attackLabel(c, a, t))}</span><b>${fmt(toHit(c, a, { assistedAim: t.assistedAim }))} · ${damageText(c, a, { compact: true })}</b></div>`).join('')}
+      ${others.map((a) => `<div class="row"><span>${esc(attackLabel(c, a, t))}</span><b>${fmt(toHit(c, a, { assistedAim: t.assistedAim }))} · ${damageText(c, a, { compact: true })}${hex ? `+${esc(hex.split(' ')[0])}` : ''}</b></div>`).join('')}
       ${(c.keySpells ?? []).map((s) => `<div class="row"><span>${esc(s.name)}</span><b>${esc(fillNumbers(c, s.summary))}</b></div>`).join('')}
     </div>
     ${c.focusPanel ? focusPanel(c, useRow) : ''}
