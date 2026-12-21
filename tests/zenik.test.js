@@ -5,6 +5,7 @@ import { ZENIK as c } from '../js/characters/zenik.js';
 import { DYME } from '../js/characters/dyme.js';
 import * as d from '../js/derive.js';
 import { defaultState } from '../js/state.js';
+import { migrateState } from '../js/storage.js';
 import { storageKeys, parseBackup, exportBackup } from '../js/storage.js';
 import { renderPlay } from '../js/render-play.js';
 import { renderFeatures, renderGear } from '../js/render-tabs.js';
@@ -23,7 +24,7 @@ test('Zenik: level 3 saves, skills and tools', () => {
 });
 
 test('Zenik: Monk weapons use Dex and the Martial Arts d6', () => {
-  for (const id of ['shot', 'bonusStrike', 'flurry', 'baton']) {
+  for (const id of ['shot', 'bonusStrike']) {
     eq([d.toHit(c, attack(id)), d.damageText(c, attack(id), { compact: true })], [5, '1d6+3'], id);
   }
   eq([d.toHit(c, attack('dart')), d.damageText(c, attack('dart'), { compact: true })], [5, '1d4+3'], 'dart is not a Monk weapon');
@@ -38,7 +39,7 @@ test('Zenik: Focus DC, spell numbers and uses', () => {
 
 test('Zenik: Play tab shows the Monk numbers', () => {
   const h = renderPlay(c, s0, {});
-  for (const want of ['24</span>', 'Darkvision', '120 ft', 'Unarmed Strike', 'Grapple or Shove DC 13 · Focus DC 13', 'Deflect −1d10 + 6', 'Flurry of Blows ×2, 1 FP']) {
+  for (const want of ['24</span>', 'Darkvision', '120 ft', 'Unarmed Strike or Pipe-baton', 'Unarmed only: Grapple or Shove DC 13', 'baton thrown 20/60']) {
     ok(h.includes(want), want);
   }
   ok(!h.includes('{'), 'no unfilled placeholders on Play');
@@ -66,4 +67,37 @@ test('Zenik mounts and spends a Focus Point', () => {
   click(root, 'use', 'focus:0');
   ok(JSON.parse(storage.getItem('zenik-sheet/state')).uses.focus[0], 'Focus Point spent and saved');
   ok(root.textContent.includes('Zenik'), 'name shown');
+});
+
+test('Zenik: Focus panel holds the points and what they buy', () => {
+  const h = renderPlay(c, s0, {});
+  const focus = h.slice(h.indexOf('data-box="focus"'), h.indexOf('</section>', h.indexOf('data-box="focus"')));
+  for (const want of ['Focus · save DC 13', 'data-arg="focus:2"', 'on Initiative: all FP back, heal 1d6 + 3', 'Darkness, 1 FP', 'Concentration · 15-ft sphere',
+    'Flurry of Blows, 1 FP', '2 Unarmed Strikes, +5, 1d6 + 3 each', 'Patient Defense', 'Step of the Wind',
+    'Deflect Attacks', '−1d10 + 6', 'Dex DC 13 or 2d6 + 3']) ok(focus.includes(want), want);
+  const daily = h.slice(h.indexOf('Daily uses'));
+  ok(!daily.includes('data-arg="focus:0"'), 'Focus Points left Daily uses');
+  ok(daily.includes('data-arg="metabolism:0"'), 'Uncanny Metabolism dot stays in Daily uses');
+  ok(daily.includes('Portal Step') && daily.includes('Eerie Token'), 'other uses stay');
+  ok(!h.includes('Flurry of Blows ×2'), 'Flurry row left Other attacks');
+});
+
+test('Zenik: one gear item per line, uses in brackets', () => {
+  const { equipped, pack } = c.gearDefaults;
+  // "Clothing, cold weather" is the item's own name (IDRotF p20); no other name has a comma.
+  for (const line of [...equipped, ...pack]) {
+    const name = line.split(' (')[0];
+    ok(name === 'Clothing, cold weather' || !name.includes(','), `one item: ${line}`);
+  }
+  ok(pack.some((l) => l.startsWith('Perfume ×2 (1 hour: Advantage on Persuasion')), 'perfume use');
+  ok(pack.some((l) => l.startsWith('Rope (')), 'rope bought');
+  ok(equipped.some((l) => l.startsWith('Devil Mask (Disadvantage')), 'mask use');
+});
+
+test("Zenik: an untouched build-1 gear list updates; an edited one is kept", () => {
+  const old = c.legacyDefaults[0].gear;
+  const saved = (gear) => ({ ...JSON.parse(JSON.stringify(defaultState(c))), version: 5, buildVersion: 1, gear });
+  eq(migrateState(saved(old), c).gear, c.gearDefaults, 'untouched: new lists');
+  const edited = { equipped: old.equipped, pack: [...old.pack, 'Stolen ledger'] };
+  eq(migrateState(saved(edited), c).gear.pack.at(-1), 'Stolen ledger', 'edited: kept');
 });

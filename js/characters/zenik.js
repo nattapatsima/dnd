@@ -1,7 +1,7 @@
 // Build data for Zenik, the Hexblood Monk (Warrior of Shadow). Claude edits this on level-ups; the app never does.
 // Every number shown on the sheet must match Characters/Zenik.md.
 export const ZENIK = {
-  buildVersion: 1,
+  buildVersion: 2,
   id: 'zenik',
   // Saves, backups and the storage probe live under this name. Never change it: saved data would be lost.
   storageId: 'zenik-sheet',
@@ -37,44 +37,55 @@ export const ZENIK = {
 
   attacks: [
     {
-      id: 'shot', name: 'Unarmed Strike', kind: 'melee', ability: 'dex', die: '1d6', damageType: 'bludgeoning', main: true,
-      reach: 5, note: 'Martial Arts d6 · Hex +1d6 necrotic',
-      extraLine: 'Grapple or Shove DC {dc:dex} · Focus DC {dc}',
+      // The pipe-baton and an Unarmed Strike share every number (Martial Arts d6, Dex, bludgeoning).
+      id: 'shot', name: 'Unarmed Strike or Pipe-baton', ref: 'Light Hammer|XPHB', martialArts: true,
+      kind: 'melee', ability: 'dex', die: '1d6', damageType: 'bludgeoning', main: true,
+      reach: 5, note: 'baton thrown 20/60 · Hex +1d6 necrotic',
+      extraLine: 'Unarmed only: Grapple or Shove DC {dc:dex}',
     },
-    { id: 'bonusStrike', name: 'Unarmed Strike, Bonus Action', reach: 5, kind: 'melee', ability: 'dex', die: '1d6' },
-    { id: 'flurry', name: 'Flurry of Blows ×2, 1 FP', reach: 5, kind: 'melee', ability: 'dex', die: '1d6' },
-    // Retractable baton with Light Hammer stats (Light, Thrown 20/60); a Monk weapon, so it uses the Martial Arts die.
-    { id: 'baton', name: 'Pipe-baton, thrown 20/60', reach: 5, kind: 'melee', ability: 'dex', die: '1d6' },
+    { id: 'bonusStrike', name: 'Unarmed Strike, Bonus Action', noRef: 'Unarmed Strike, Martial Arts die', reach: 5, kind: 'melee', ability: 'dex', die: '1d6' },
     // Simple ranged, so not a Monk weapon: its own 1d4 (Finesse, Dex).
-    { id: 'dart', name: 'Dart, 20/60', kind: 'ranged', ability: 'dex', die: '1d4', range: [20, 60] },
+    { id: 'dart', name: 'Dart, 20/60', ref: 'Dart|XPHB', kind: 'ranged', ability: 'dex', die: '1d4', range: [20, 60] },
   ],
 
   resources: [
-    { id: 'focus', name: 'Focus Points', max: 'level', recharge: 'short' },
+    // focus: shown in the Focus panel (middle column) instead of Daily uses.
+    { id: 'focus', name: 'Focus Points', focus: true, max: 'level', recharge: 'short' },
+    // Once per long rest, so it stays in Daily uses; the Focus panel says what it does.
     { id: 'metabolism', name: 'Uncanny Metabolism', max: 1, recharge: 'long' },
     { id: 'portalStep', name: 'Portal Step', max: 'prof', recharge: 'long' },
     { id: 'hex', name: 'Hex (free)', max: 1, recharge: 'long' },
     { id: 'disguiseSelf', name: 'Disguise Self (free)', max: 1, recharge: 'long' },
     { id: 'eerieToken', name: 'Eerie Token', max: 1, recharge: 'long' },
   ],
-  // One line under the daily uses on the Play tab.
-  playNote: 'Deflect −1d10 + 6 · redirect 2d6 + 3 (1 FP)',
+  // Focus panel on the Play tab: what Focus Points buy, with the numbers (PHB'24 p101-102, Shadow Arts p105).
+  focusPanel: {
+    title: 'Focus · save DC {dc}',
+    items: [
+      { name: 'Uncanny Metabolism', text: 'on Initiative: all FP back, heal 1d6 + 3' },
+      { name: 'Darkness, 1 FP', text: 'Concentration · 15-ft sphere, you see in, moves 60 ft' },
+      { name: 'Flurry of Blows, 1 FP', text: 'Bonus Action: 2 Unarmed Strikes, +5, 1d6 + 3 each' },
+      { name: 'Patient Defense', text: 'Bonus Action Disengage · 1 FP: + Dodge' },
+      { name: 'Step of the Wind', text: 'Bonus Action Dash · 1 FP: + Disengage, jump ×2' },
+      { name: 'Deflect Attacks', text: 'Reaction −1d10 + 6 · at 0, 1 FP: Dex DC {dc} or 2d6 + {mod:dex}' },
+    ],
+  },
 
   spells: [
     {
-      name: 'Minor Illusion', meta: 'cantrip · action · 30 ft · Shadowy Figments',
+      name: 'Minor Illusion', ref: 'Minor Illusion|XPHB', meta: 'cantrip · action · 30 ft · Shadowy Figments',
       text: 'A sound or an image in a 5-ft cube for 1 minute · seeing through it: Study action, Int (Investigation) DC {dc}',
     },
     {
-      name: 'Hex', meta: 'level 1 · Bonus Action · 90 ft · Concentration, 1 hour · free 1 per long rest',
+      name: 'Hex', ref: 'Hex|XPHB', meta: 'level 1 · Bonus Action · 90 ft · Concentration, 1 hour · free 1 per long rest',
       text: '+1d6 necrotic on your hits against the target · it has Disadvantage on checks with one ability you choose',
     },
     {
-      name: 'Disguise Self', meta: 'level 1 · action · self · 1 hour · free 1 per long rest',
+      name: 'Disguise Self', ref: 'Disguise Self|XPHB', meta: 'level 1 · action · self · 1 hour · free 1 per long rest',
       text: 'Change your look, clothes and gear · seeing through it: Study action, Int (Investigation) DC {dc}',
     },
     {
-      name: 'Darkness', meta: 'level 2 · action · 60 ft · Concentration, 10 minutes · 1 Focus Point',
+      name: 'Darkness', ref: 'Darkness|XPHB', meta: 'level 2 · action · 60 ft · Concentration, 10 minutes · 1 Focus Point',
       text: 'A 15-ft-radius sphere of magical Darkness · you see inside it · at the start of each of your turns, move it to a space within 60 ft · one Concentration at a time: ends Hex',
     },
   ],
@@ -104,6 +115,7 @@ export const ZENIK = {
   dmRulings: [
     'Matchless Pipe-baton: retractable baton with Light Hammer stats (Light, Thrown 20/60), a Monk weapon',
     'Hex and Minor Illusion: carried Material components, no Component Pouch (DM to confirm)',
+    'Matchless Pipe lights the Hooded Lantern, no Tinderbox (DM to confirm)',
   ],
   // Last line of the abilities box on the Play tab.
   traitsLine: 'Fey · Resistance to psychic · Darkvision 120 ft',
@@ -111,24 +123,66 @@ export const ZENIK = {
   armorWeapons: 'Armor: none · Weapons: simple, martial with the Light property',
   nextLevel: 'Next level: Monk 4 adds Slow Fall and a feat (plan: Grappler, Dex 18)',
 
+  // One item per line, its use in brackets (2024 text unless marked 2014).
   gearDefaults: {
-    equipped: ['Matchless Pipe-baton', '20 darts', 'Devil Mask', "Traveler's clothes", 'Backpack'],
+    equipped: [
+      'Matchless Pipe-baton (Light Hammer: 1d6 + 3 bludgeoning, thrown 20/60 · lights itself)',
+      'Dart ×20 (1d4 + 3 piercing, 20/60)',
+      'Devil Mask (Disadvantage on Insight or Investigation checks to discern your identity or intentions)',
+      "Traveler's Clothes",
+      'Backpack (holds 30 lb)',
+    ],
     pack: [
-      'Black Ghost Orchid Seed',
-      '2 Potions of Healing (Bonus Action, 2d4 + 2)',
-      '2 Acid (replaces an attack, 20 ft, Dex save DC 13, 2d6 acid)',
-      '5 Theki Root, 2 Wildroot',
-      "Tinker's tools, Weaver's tools",
-      "Healer's kit, Climber's kit",
-      'Hooded lantern, oil (5 flasks)',
-      'Grappling hook, 20 iron spikes, 2 manacles, 2 nets',
-      'Caltrops (2 bags), ball bearings, string and bell',
-      'Bedroll, signal whistle, 2 perfume',
-      'Spell components: petrified eye of a newt (Hex), bit of fleece (Minor Illusion)',
-      'Fine clothes, cold-weather clothing, desert clothing',
+      'Black Ghost Orchid Seed (2014 · eaten: Feign Death, 1 hour · unwilling: Con save DC 16)',
+      'Potion of Healing ×2 (Bonus Action, drink or give within 5 ft: 2d4 + 2)',
+      'Acid ×2 (replaces an attack: 20 ft, Dex save DC 13 or 2d6 acid)',
+      'Oil ×5 (replaces an attack: 20 ft, Dex save DC 13 or oiled, +5 fire if it takes fire within 1 min · Utilize: 5-ft square, lit: 5 fire · lantern: 6 hours)',
+      'Net ×2 (replaces an attack: 15 ft, Dex save DC 13 or Restrained · escape: action, DC 10 Athletics)',
+      'Theki Root ×5 (2014 · action: Advantage on saves vs poison for 8 hours)',
+      'Wildroot ×2 (2014 · rub on a wound: ends Poisoned)',
+      "Tinker's Tools (Dex +5 · Utilize: Tiny scrap item, DC 20)",
+      "Weaver's Tools (Dex +5 · Utilize: mend clothing or sew a Tiny design, DC 10)",
+      "Healer's Kit (10 uses · Utilize: stabilize a creature at 0 HP, no check)",
+      "Climber's Kit (Utilize: anchor, fall at most 25 ft · Bonus Action to undo)",
+      'Hooded Lantern (bright 30 ft + dim 30 ft · Bonus Action: hood down, dim 5 ft)',
+      'Rope (Utilize: tie a knot, DC 10 Sleight of Hand · bind a Grappled creature, escape DC 15 Acrobatics)',
+      'Grappling Hook (Utilize: throw 50 ft, DC 13 Acrobatics to catch · climb the Rope)',
+      'Iron Spikes ×20 (Utilize: hammer in with the baton · jam a door, tie a Rope)',
+      'Manacles ×2 (Utilize: bind a Grappled, Incapacitated or Restrained creature, DC 13 Sleight of Hand · escape DC 20)',
+      'Caltrops ×2 (bags · Utilize: 5-ft square, Dex save DC 15 or 1 piercing and Speed 0)',
+      'Ball Bearings (Utilize: 10-ft square, Dex save DC 10 or Prone)',
+      'String (10 ft · tripwire with the Bell)',
+      'Bell (Utilize: heard 60 ft)',
+      'Signal Whistle (Utilize: heard 600 ft)',
+      'Perfume ×2 (1 hour: Advantage on Persuasion to influence an Indifferent Humanoid within 5 ft)',
+      'Bedroll (auto-succeed on saves vs extreme cold)',
+      'Fine Clothes (some events and places admit only people wearing them)',
+      'Clothing, cold weather (2014 · while dry: auto-succeed on saves vs extreme cold)',
+      'Desert Clothing (no Medium or Heavy armor: auto-succeed on saves vs extreme heat)',
+      'Petrified eye of a newt (Hex component)',
+      'Bit of fleece (Minor Illusion component)',
     ],
   },
   coinDefaults: { cp: 0, sp: 0, ep: 0, gp: 100, pp: 0 },
-  legacyDefaults: [],
+  // Build 1's gear lists: a save that still has them exactly gets the new lists.
+  legacyDefaults: [
+    { gear: {
+        equipped: ['Matchless Pipe-baton', '20 darts', 'Devil Mask', "Traveler's clothes", 'Backpack'],
+        pack: [
+          'Black Ghost Orchid Seed',
+          '2 Potions of Healing (Bonus Action, 2d4 + 2)',
+          '2 Acid (replaces an attack, 20 ft, Dex save DC 13, 2d6 acid)',
+          '5 Theki Root, 2 Wildroot',
+          "Tinker's tools, Weaver's tools",
+          "Healer's kit, Climber's kit",
+          'Hooded lantern, oil (5 flasks)',
+          'Grappling hook, 20 iron spikes, 2 manacles, 2 nets',
+          'Caltrops (2 bags), ball bearings, string and bell',
+          'Bedroll, signal whistle, 2 perfume',
+          'Spell components: petrified eye of a newt (Hex), bit of fleece (Minor Illusion)',
+          'Fine clothes, cold-weather clothing, desert clothing',
+        ],
+      } },
+  ],
   attunementSlots: 3,
 };

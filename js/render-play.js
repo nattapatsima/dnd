@@ -62,6 +62,16 @@ function trancePanel(state) {
     </div>`;
 }
 
+// Focus Points and what they buy (the Monk): the point dots, then one line per use.
+function focusPanel(c, useRow) {
+  const p = c.focusPanel;
+  return `<div class="panel" data-box="focus">
+      <div class="label">${esc(fillNumbers(c, p.title))}</div>
+      ${c.resources.filter((r) => r.focus).map(useRow).join('')}
+      ${p.items.map((i) => `<div class="label"><b>${esc(i.name)}</b> · ${esc(fillNumbers(c, i.text))}</div>`).join('')}
+    </div>`;
+}
+
 // Bonus Actions worth a number at the table. The bonus is worked out from the build.
 function bonusActionPanel(c) {
   const bonus = (b) => (b.skill ? skillBonus(c, b.skill) : abilityMod(c.abilities[b.ability]));
@@ -77,7 +87,7 @@ export function renderPlay(c, state, ui = {}) {
   const others = otherAttacks(c, state);
   const cold = coldStrikeBonus(c, state);
   const cover = coverBonus(c, state);
-  // Spell slots sit in the middle column, the other daily uses in the right one.
+  // Spell slots and Focus Points sit in the middle column, the other daily uses in the right one.
   const slots = c.resources.filter((r) => r.slot);
   const useRow = (r) => `<div class="row"><span>${esc(r.name)}</span><span class="dots">${dots('use', `${r.id}:`, state.uses[r.id] ?? [], (f) => !f, r.name)}</span></div>${r.note ? `<div class="label">${esc(r.note)}</div>` : ''}`;
   const hasAssistedAim = c.resources.some((r) => r.id === 'assistedAim');
@@ -136,6 +146,7 @@ export function renderPlay(c, state, ui = {}) {
       ${others.map((a) => `<div class="row"><span>${esc(attackLabel(c, a, t))}</span><b>${fmt(toHit(c, a, { assistedAim: t.assistedAim }))} · ${damageText(c, a, { compact: true })}</b></div>`).join('')}
       ${(c.keySpells ?? []).map((s) => `<div class="row"><span>${esc(s.name)}</span><b>${esc(fillNumbers(c, s.summary))}</b></div>`).join('')}
     </div>
+    ${c.focusPanel ? focusPanel(c, useRow) : ''}
     ${c.playBonusActions ? bonusActionPanel(c) : ''}
     ${c.rifle ? `<div class="panel row ammo"><span>Rifle</span><span class="dots">${dots('shot', '', state.shotsFired, (f) => !f, 'Rifle shot')}</span><button data-action="reload" aria-label="Reload from ${state.bullets} spare bullets">Reload · <span id="bullets">${state.bullets}</span></button></div>` : ''}
     ${slots.length ? `<div class="panel" data-box="slots"><div class="label">Spell slots</div>${slots.map(useRow).join('')}</div>` : ''}
@@ -144,7 +155,7 @@ export function renderPlay(c, state, ui = {}) {
   <section class="col">
     <div class="panel">
       <div class="label">Daily uses</div>
-      ${c.resources.filter((r) => !r.slot).map(useRow).join('')}
+      ${c.resources.filter((r) => !r.slot && !r.focus).map(useRow).join('')}
       <div class="row"><span>Inspiration</span>${chip('toggle', 'inspiration', 'Have it', t.inspiration)}</div>
       ${c.playNote ? `<div class="label">${esc(fillNumbers(c, c.playNote))}</div>` : ''}
     </div>
