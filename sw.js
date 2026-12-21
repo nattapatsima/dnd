@@ -1,6 +1,6 @@
 // Offline cache for every character page. Every publish bumps CACHE together with the
 // buildVersion of every character whose build file changed.
-const CACHE = 'quickstep-v12';
+const CACHE = 'quickstep-v13';
 const ASSETS = [
   './',
   './index.html',
@@ -26,6 +26,11 @@ const ASSETS = [
   './bard/boot.js',
   './bard/manifest.webmanifest',
   './js/characters/bard.js',
+  './zenik/',
+  './zenik/index.html',
+  './zenik/boot.js',
+  './zenik/manifest.webmanifest',
+  './js/characters/zenik.js',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png'
@@ -54,7 +59,7 @@ self.addEventListener('activate', (event) => {
 
 // Each character page and its offline shell. A page visit that misses the cache gets its own
 // page's shell, never another character's.
-const PAGES = ['./dyme/', './bard/'];
+const PAGES = ['./dyme/', './bard/', './zenik/'];
 
 function shellFor(url) {
   const path = new URL(url).pathname;

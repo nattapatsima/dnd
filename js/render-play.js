@@ -128,7 +128,7 @@ export function renderPlay(c, state, ui = {}) {
       <div class="row"><span>Damage</span><b>${damageText(c, shot, {})}${shot.damageType ? ` ${esc(shot.damageType)}` : ''}${cold ? ` + ${cold} cold` : ''}</b></div>
       ${shot.sneak ? `<div class="row"><span>Sneak Attack</span><b>+${sneakDice(c)}</b></div>` : ''}
       <div class="label">${shot.rangeLabel ? esc(shot.rangeLabel) : shot.reach ? esc(reachText(c, shot, t)) : rangeText(shot, { assistedAim: t.assistedAim })} · ${esc(shot.note)}</div>
-      ${shot.extraLine ? `<div class="label">${esc(shot.extraLine)}</div>` : ''}
+      ${shot.extraLine ? `<div class="label">${esc(fillNumbers(c, shot.extraLine))}</div>` : ''}
       <div class="chips">${chip('toggle', 'advantage', 'Advantage', t.advantage)}${hasAssistedAim ? chip('toggle', 'assistedAim', 'Assisted Aim', t.assistedAim) : ''}${c.effects?.steadyAim ? chip('toggle', 'steadyAim', 'Steady Aim', t.steadyAim) : ''}${c.effects?.lengthened ? chip('toggle', 'lengthened', 'Lengthened Strike', t.lengthened) : ''}</div>
     </div>
     <div class="panel">
