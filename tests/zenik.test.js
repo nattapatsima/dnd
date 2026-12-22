@@ -67,7 +67,36 @@ test('Zenik mounts and spends a Focus Point', () => {
   const { root } = mountFresh({ character: c, storage });
   click(root, 'use', 'focus:0');
   ok(JSON.parse(storage.getItem('zenik-sheet/state')).uses.focus[0], 'Focus Point spent and saved');
-  ok(root.textContent.includes('Zenik'), 'name shown');
+  eq(root.querySelector('.title b').textContent, 'Morok Zenovich Nikolov', 'name shown');
+});
+
+test('Zenik: the Features tab gives the codename', () => {
+  const { root } = mountFresh({ character: c });
+  click(root, 'tab', 'features');
+  const entry = [...root.querySelectorAll('.feature')].find((f) => f.textContent.startsWith('Codename'));
+  ok(entry && entry.textContent.includes('Zenik'), 'codename entry');
+});
+
+test('Zenik: a sheet saved before the new name keeps its table state; a typed name wins', () => {
+  const before = { ...defaultState(c), lastSeenBuild: 3 };
+  before.hp.current = 11;
+  before.coins.gp = 42;
+  before.gear.pack.push('Stolen ledger');
+  const open = (state) => mountFresh({ character: c, storage: mem({ 'zenik-sheet/state': JSON.stringify(state) }) });
+  const { root, storage } = open(before);
+  const after = JSON.parse(storage.getItem('zenik-sheet/state'));
+  eq([after.hp.current, after.coins.gp, after.gear.pack.at(-1)], [11, 42, 'Stolen ledger'], 'table state kept');
+  eq(root.querySelector('.title b').textContent, 'Morok Zenovich Nikolov', 'new name on an old save');
+  ok(root.querySelector('#message').textContent.includes('Updated to v4'), 'update notice');
+  const typed = open({ ...before, notes: { ...before.notes, name: 'The Major' } });
+  eq(typed.root.querySelector('.title b').textContent, 'The Major', 'typed name');
+});
+
+test('Zenik: a backup made before the new name still imports', () => {
+  const old = defaultState(c);
+  old.coins.gp = 42;
+  const back = parseBackup(exportBackup(old, new Date(), { ...c, name: 'Zenik', buildVersion: 3 }).text, c);
+  eq(back.coins.gp, 42);
 });
 
 test('Zenik: Focus panel holds the points and what they buy', () => {

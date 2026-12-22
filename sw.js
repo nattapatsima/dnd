@@ -1,6 +1,6 @@
 // Offline cache for every character page. Every publish bumps CACHE together with the
 // buildVersion of every character whose build file changed.
-const CACHE = 'quickstep-v15';
+const CACHE = 'quickstep-v16';
 const ASSETS = [
   './',
   './index.html',

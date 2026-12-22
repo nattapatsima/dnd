@@ -1,12 +1,13 @@
-// Build data for Zenik, the Hexblood Monk (Warrior of Shadow). Claude edits this on level-ups; the app never does.
+// Build data for Morok Zenovich Nikolov, codename Zenik, the Hexblood Monk (Warrior of Shadow). Claude edits this on level-ups; the app never does.
 // Every number shown on the sheet must match Characters/Zenik.md.
 export const ZENIK = {
-  buildVersion: 3,
+  buildVersion: 4,
   id: 'zenik',
   // Saves, backups and the storage probe live under this name. Never change it: saved data would be lost.
   storageId: 'zenik-sheet',
+  // The Home Screen app keeps the codename; the header shows the full name.
   label: 'Zenik',
-  name: 'Zenik',
+  name: 'Morok Zenovich Nikolov',
   level: 3,
   classLine: 'Monk 3 (Warrior of Shadow) · level 3',
   classes: { monk: 3 },
@@ -93,6 +94,7 @@ export const ZENIK = {
     },
   ],
   features: [
+    { name: 'Codename', text: 'Zenik, his old agency name' },
     { name: 'Martial Arts', text: 'Martial Arts die d6 · Bonus Action Unarmed Strike · Dex for attacks, damage and grapple or shove DC · no armor, no Shield' },
     { name: 'Unarmored Defense · Movement', text: 'AC 10 + Dex + Wis · +10 ft speed' },
     { name: "Monk's Focus", text: '3 Focus Points, all back on a short or long rest · Focus save DC {dc}' },
