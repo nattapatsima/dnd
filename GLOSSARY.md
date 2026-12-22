@@ -29,3 +29,6 @@ A full caster's spellbook (a Build with spell slots): spellcasting line on top, 
 
 **Worked number**
 A number in a Build's text that the sheet calculates from the Build (spell save DC, spell attack, an ability modifier, proficiency) instead of storing it typed, so it can't drift after a level-up.
+
+**Publish**
+Putting the app's current state on the live site, where every device picks it up. A Publish that changes a file devices download raises the app's version, and the version of every Build that changed. Several commits can go out in one Publish.

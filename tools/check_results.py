@@ -15,19 +15,27 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from serve import results_name  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE_DIRS = ["js", "css", "tests", "icons"]
-SOURCE_FILES = ["index.html", "sw.js", "manifest.webmanifest"]
+# Everything else in the repo is the app or its tests, so a new character page is covered without a change here.
+NOT_APP_DIRS = {"docs", "tools"}
+
+
+def is_app_file(path):
+    """Whether a repo path ('dyme/boot.js') is part of the app or its tests."""
+    parts = path.split("/")
+    hidden = any(p.startswith(".") or p == "__pycache__" for p in parts)
+    return not hidden and parts[0] not in NOT_APP_DIRS and not path.endswith(".md")
 
 
 def newest_source_mtime():
     times = []
-    for d in SOURCE_DIRS:
-        for base, _, files in os.walk(os.path.join(ROOT, d)):
-            times += [os.path.getmtime(os.path.join(base, f)) for f in files]
-    for f in SOURCE_FILES:
-        path = os.path.join(ROOT, f)
-        if os.path.exists(path):
-            times.append(os.path.getmtime(path))
+    for base, dirs, files in os.walk(ROOT):
+        folder = os.path.relpath(base, ROOT).replace(os.sep, "/")
+        prefix = "" if folder == "." else f"{folder}/"
+        dirs[:] = [d for d in dirs if is_app_file(f"{prefix}{d}")]
+        times += [os.path.getmtime(os.path.join(base, f)) for f in files if is_app_file(f"{prefix}{f}")]
+        # A deleted or renamed file leaves its mark only on its folder. Adding or removing a non-app
+        # file in the top folder counts too: that costs one rerun, and misses nothing.
+        times.append(os.path.getmtime(base))
     return max(times, default=0)
 
 
