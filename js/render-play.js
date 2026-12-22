@@ -79,6 +79,16 @@ function focusPanel(c, useRow) {
     </div>`;
 }
 
+// Ways to hold a foe: who rolls to make each one work, then the check the foe needs to get out.
+function holdPanel(c) {
+  const p = c.holdPanel;
+  const cells = [[p.title, p.note, 'Foe escapes'], ...p.items.map((i) => [i.name, i.hold, i.escape])];
+  return `<div class="panel" data-box="hold"><table class="hold label"><tbody>${cells.map((cols, n) => {
+    const tag = n ? 'td' : 'th';
+    return `<tr>${cols.map((text) => `<${tag}>${esc(fillNumbers(c, text))}</${tag}>`).join('')}</tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+
 // Bonus Actions worth a number at the table. The bonus is worked out from the build.
 function bonusActionPanel(c) {
   const bonus = (b) => (b.skill ? skillBonus(c, b.skill) : abilityMod(c.abilities[b.ability]));
@@ -145,7 +155,7 @@ export function renderPlay(c, state, ui = {}) {
       <div class="row"><span>To hit</span><span class="hit">${hitText}</span></div>
       <div class="row"><span>Damage</span><b>${damageText(c, shot, {})}${shot.damageType ? ` ${esc(shot.damageType)}` : ''}${cold ? ` + ${cold} cold` : ''}${hex ? ` + ${esc(hex)}` : ''}</b></div>
       ${shot.sneak ? `<div class="row"><span>Sneak Attack</span><b>+${sneakDice(c)}</b></div>` : ''}
-      <div class="label">${shot.rangeLabel ? esc(shot.rangeLabel) : shot.reach ? esc(reachText(c, shot, t)) : rangeText(shot, { assistedAim: t.assistedAim })} · ${esc(shot.note)}</div>
+      <div class="label">${shot.rangeLabel ? esc(shot.rangeLabel) : shot.reach ? esc(reachText(c, shot, t)) : rangeText(shot, { assistedAim: t.assistedAim })} · ${esc(fillNumbers(c, shot.note))}</div>
       ${shot.extraLine ? `<div class="label">${esc(fillNumbers(c, shot.extraLine))}</div>` : ''}
       <div class="chips">${chip('toggle', 'advantage', 'Advantage', t.advantage)}${hasAssistedAim ? chip('toggle', 'assistedAim', 'Assisted Aim', t.assistedAim) : ''}${c.effects?.steadyAim ? chip('toggle', 'steadyAim', 'Steady Aim', t.steadyAim) : ''}${c.effects?.lengthened ? chip('toggle', 'lengthened', 'Lengthened Strike', t.lengthened) : ''}${c.effects?.hex ? chip('toggle', 'hex', 'Hex', t.hex) : ''}${c.effects?.hex && t.hex ? hexPick(state) : ''}</div>
     </div>
@@ -158,6 +168,7 @@ export function renderPlay(c, state, ui = {}) {
     ${c.playBonusActions ? bonusActionPanel(c) : ''}
     ${c.rifle ? `<div class="panel row ammo"><span>Rifle</span><span class="dots">${dots('shot', '', state.shotsFired, (f) => !f, 'Rifle shot')}</span><button data-action="reload" aria-label="Reload from ${state.bullets} spare bullets">Reload · <span id="bullets">${state.bullets}</span></button></div>` : ''}
     ${slots.length ? `<div class="panel" data-box="slots"><div class="label">Spell slots</div>${slots.map(useRow).join('')}</div>` : ''}
+    ${c.holdPanel ? messageLine(ui) : '' /* the table fills the right column */}
   </section>
 
   <section class="col">
@@ -169,8 +180,9 @@ export function renderPlay(c, state, ui = {}) {
     </div>
 ${c.shadowBind ? shadowBindPanel(c, state) : ''}
 ${c.trance ? trancePanel(state) : ''}
+${c.holdPanel ? holdPanel(c) : ''}
     <div class="btnrow rest"><button data-action="short-rest">Short rest</button><button data-action="long-rest">Long rest</button></div>
-    ${messageLine(ui)}
+    ${c.holdPanel ? '' : messageLine(ui)}
   </section>
 </div>
 

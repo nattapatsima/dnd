@@ -40,7 +40,7 @@ test('Zenik: Focus DC, spell numbers and uses', () => {
 
 test('Zenik: Play tab shows the Monk numbers', () => {
   const h = renderPlay(c, s0, {});
-  for (const want of ['24</span>', 'Darkvision', '120 ft', 'Unarmed Strike or Pipe-baton', 'Unarmed only: Grapple (free hand) or Shove DC 13', 'baton thrown 20/60']) {
+  for (const want of ['24</span>', 'Darkvision', '120 ft', 'Unarmed Strike or Pipe-baton', 'baton thrown 20/60 · Unarmed: Grapple (free hand) or Shove DC 13', 'baton thrown 20/60']) {
     ok(h.includes(want), want);
   }
   ok(!h.includes('{'), 'no unfilled placeholders on Play');
@@ -87,7 +87,7 @@ test('Zenik: a sheet saved before the new name keeps its table state; a typed na
   const after = JSON.parse(storage.getItem('zenik-sheet/state'));
   eq([after.hp.current, after.coins.gp, after.gear.pack.at(-1)], [11, 42, 'Stolen ledger'], 'table state kept');
   eq(root.querySelector('.title b').textContent, 'Morok Zenovich Nikolov', 'new name on an old save');
-  ok(root.querySelector('#message').textContent.includes('Updated to v4'), 'update notice');
+  ok(root.querySelector('#message').textContent.includes('Updated to v5'), 'update notice');
   const typed = open({ ...before, notes: { ...before.notes, name: 'The Major' } });
   eq(typed.root.querySelector('.title b').textContent, 'The Major', 'typed name');
 });
@@ -128,6 +128,9 @@ test("Zenik: an untouched build-1 gear list updates; an edited one is kept", () 
   const old = c.legacyDefaults[0].gear;
   const saved = (gear) => ({ ...JSON.parse(JSON.stringify(defaultState(c))), version: 5, buildVersion: 1, gear });
   eq(migrateState(saved(old), c).gear, c.gearDefaults, 'untouched: new lists');
+  const build4 = c.legacyDefaults[1].gear;
+  ok(build4.pack.includes('Rope (Utilize: tie a knot, DC 10 Sleight of Hand · bind a Grappled creature, escape DC 15 Acrobatics)'), 'build 4 list kept as it was');
+  eq(migrateState(saved(build4), c).gear, c.gearDefaults, 'untouched build 4: new lists');
   const edited = { equipped: old.equipped, pack: [...old.pack, 'Stolen ledger'] };
   eq(migrateState(saved(edited), c).gear.pack.at(-1), 'Stolen ledger', 'edited: kept');
 });
@@ -163,4 +166,22 @@ test('Zenik: choosing on the page saves the Hex ability', () => {
   pick.value = 'str';
   pick.dispatchEvent(new Event('change', { bubbles: true }));
   eq(JSON.parse(storage.getItem('zenik-sheet/state')).hexAbility, 'str');
+});
+
+test('Zenik: the Hold a foe table says who rolls, and its numbers follow the build', () => {
+  const rows = (build) => {
+    const box = document.createElement('div');
+    box.innerHTML = renderPlay(build, defaultState(build), {});
+    return [...box.querySelectorAll('[data-box="hold"] tr')].map((tr) => [...tr.children].map((td) => td.textContent));
+  };
+  eq(rows(c), [
+    ['Hold a foe', '* Utilize, once held', 'Foe escapes'],
+    ['Net, 15 ft', 'Foe: Dex save 13', 'Str 10 or cut'],
+    ['Grapple', 'Foe: Str/Dex save 13', 'Str/Dex 13'],
+    ['Rope*', 'You: d20 +3 vs 10', 'Dex 15/Str 20'],
+    ['Manacles*', 'You: d20 +3 vs 13', 'Dex 20/Str 25'],
+  ]);
+  const next = rows({ ...c, abilities: { ...c.abilities, dex: 18 } });
+  eq([next[1][1], next[2][2], next[3][1]], ['Foe: Dex save 14', 'Str/Dex 14', 'You: d20 +4 vs 10'], 'Dex 18');
+  ok(!renderPlay(DYME, defaultState(DYME), {}).includes('data-box="hold"'), 'only on builds that have it');
 });

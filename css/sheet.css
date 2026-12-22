@@ -167,6 +167,13 @@ textarea { display: block; resize: vertical; margin-top: 4px; line-height: 1.4; 
 [data-box="trance"] select { flex: 1; min-width: 0; width: auto; }
 .chips .hex-pick { flex: 1; min-width: 0; width: auto; }
 
+/* Hold a foe table: item, who rolls to hold it, the foe's escape check. */
+.hold { width: 100%; border-collapse: collapse; line-height: 1.2; }
+.hold th, .hold td { padding: 0 6px 0 0; text-align: left; font-weight: 400; white-space: nowrap; }
+.hold td { color: var(--text); }
+.hold td:first-child { font-weight: 600; }
+.hold th:last-child, .hold td:last-child { padding-right: 0; text-align: right; }
+
 /* A stat cell that is also a toggle (Burst of Speed on the Speed cell). */
 .stat-btn { display: block; width: 100%; min-width: 0; text-align: left; padding: 0 6px; line-height: 1.2; }
 .stat-btn.on { background: var(--accent-bg); border-color: var(--accent); }

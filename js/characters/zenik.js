@@ -1,7 +1,7 @@
 // Build data for Morok Zenovich Nikolov, codename Zenik, the Hexblood Monk (Warrior of Shadow). Claude edits this on level-ups; the app never does.
 // Every number shown on the sheet must match Characters/Zenik.md.
 export const ZENIK = {
-  buildVersion: 4,
+  buildVersion: 5,
   id: 'zenik',
   // Saves, backups and the storage probe live under this name. Never change it: saved data would be lost.
   storageId: 'zenik-sheet',
@@ -41,8 +41,7 @@ export const ZENIK = {
       // The pipe-baton and an Unarmed Strike share every number (Martial Arts d6, Dex, bludgeoning).
       id: 'shot', name: 'Unarmed Strike or Pipe-baton', ref: 'Light Hammer|XPHB', martialArts: true,
       kind: 'melee', ability: 'dex', die: '1d6', damageType: 'bludgeoning', main: true,
-      reach: 5, note: 'baton thrown 20/60',
-      extraLine: 'Unarmed only: Grapple (free hand) or Shove DC {dc:dex}',
+      reach: 5, note: 'baton thrown 20/60 · Unarmed: Grapple (free hand) or Shove DC {dc:dex}',
     },
     { id: 'bonusStrike', name: 'Unarmed Strike, Bonus Action', noRef: 'Unarmed Strike, Martial Arts die', reach: 5, kind: 'melee', ability: 'dex', die: '1d6' },
     // Simple ranged, so not a Monk weapon: its own 1d4 (Finesse, Dex).
@@ -72,6 +71,19 @@ export const ZENIK = {
       { name: 'Patient Defense', text: 'Bonus Action Disengage · 1 FP: + Dodge' },
       { name: 'Step of the Wind', text: 'Bonus Action Dash · 1 FP: + Disengage, jump ×2' },
       { name: 'Deflect Attacks', text: 'Reaction −1d10 + 6 · at 0, 1 FP: Dex DC {dc} or 2d6 + {mod:dex}' },
+    ],
+  },
+
+  // Hold a foe table on the Play tab: who rolls to hold it, then the foe's escape check (an action).
+  // Net p227, Unarmed Strike p377, Grappling p367, Rope p228, Manacles p226 (PHB'24).
+  holdPanel: {
+    title: 'Hold a foe',
+    note: '* Utilize, once held',
+    items: [
+      { name: 'Net, 15 ft', hold: 'Foe: Dex save {dc:dex}', escape: 'Str 10 or cut' },
+      { name: 'Grapple', hold: 'Foe: Str/Dex save {dc:dex}', escape: 'Str/Dex {dc:dex}' },
+      { name: 'Rope*', hold: 'You: d20 {skill:sleightOfHand} vs 10', escape: 'Dex 15/Str 20' },
+      { name: 'Manacles*', hold: 'You: d20 {skill:sleightOfHand} vs 13', escape: 'Dex 20/Str 25' },
     ],
   },
 
@@ -150,11 +162,11 @@ export const ZENIK = {
       "Healer's Kit (10 uses · Utilize: stabilize a creature at 0 HP, no check)",
       "Climber's Kit (Utilize: anchor, fall at most 25 ft · Bonus Action to undo)",
       'Hooded Lantern (bright 30 ft + dim 30 ft · Bonus Action: hood down, dim 5 ft)',
-      'Rope (Utilize: tie a knot, DC 10 Sleight of Hand · bind a Grappled creature, escape DC 15 Acrobatics)',
+      'Rope (Utilize: tie a knot, DC 10 Sleight of Hand · bind a Grappled, Incapacitated or Restrained creature · escape: action, DC 15 Acrobatics, or burst DC 20 Athletics)',
       'Grappling Hook (Utilize: throw 50 ft, DC 13 Acrobatics to catch · climb the Rope)',
-      'Iron Spikes ×20 (Utilize: hammer in with the baton · jam a door, tie a Rope)',
+      'Iron Spikes ×20 (Utilize: hammer into wood or earth with the baton · jam a door, or then tie a Rope or Chain)',
       'Manacles ×2 (Utilize: bind a Grappled, Incapacitated or Restrained creature, DC 13 Sleight of Hand · escape DC 20)',
-      'Caltrops ×2 (bags · Utilize: 5-ft square, Dex save DC 15 or 1 piercing and Speed 0)',
+      'Caltrops ×2 (bags · Utilize: 5-ft square · on entering: Dex save DC 15 or 1 piercing and Speed 0 until its next turn)',
       'Ball Bearings (Utilize: 10-ft square, Dex save DC 10 or Prone)',
       'String (10 ft · tripwire with the Bell)',
       'Bell (Utilize: heard 60 ft)',
@@ -191,3 +203,17 @@ export const ZENIK = {
   ],
   attunementSlots: 3,
 };
+
+// Builds 2 to 4 had shorter lines for these: a save that still has that list exactly gets the new one.
+const OLD_LINES = {
+  'Rope (Utilize: tie a knot, DC 10 Sleight of Hand · bind a Grappled, Incapacitated or Restrained creature · escape: action, DC 15 Acrobatics, or burst DC 20 Athletics)':
+    'Rope (Utilize: tie a knot, DC 10 Sleight of Hand · bind a Grappled creature, escape DC 15 Acrobatics)',
+  'Iron Spikes ×20 (Utilize: hammer into wood or earth with the baton · jam a door, or then tie a Rope or Chain)':
+    'Iron Spikes ×20 (Utilize: hammer in with the baton · jam a door, tie a Rope)',
+  'Caltrops ×2 (bags · Utilize: 5-ft square · on entering: Dex save DC 15 or 1 piercing and Speed 0 until its next turn)':
+    'Caltrops ×2 (bags · Utilize: 5-ft square, Dex save DC 15 or 1 piercing and Speed 0)',
+};
+ZENIK.legacyDefaults.push({ gear: {
+  equipped: ZENIK.gearDefaults.equipped,
+  pack: ZENIK.gearDefaults.pack.map((line) => OLD_LINES[line] ?? line),
+} });

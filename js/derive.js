@@ -165,6 +165,7 @@ export function fillNumbers(c, text) {
     .replace(/\{mod\}/g, () => String(mod(c, c.spellcasting.ability)))
     .replace(/\{mod:(str|dex|con|int|wis|cha)\}/g, (_, ability) => String(mod(c, ability)))
     .replace(/\{dc:(str|dex|con|int|wis|cha)\}/g, (_, ability) => String(8 + mod(c, ability) + prof(c)))
+    .replace(/\{skill:(\w+)\}/g, (_, id) => fmt(skillBonus(c, id)))
     .replace(/\{halfpb\}/g, () => String(Math.floor(prof(c) / 2)))
     .replace(/\{pb\}/g, () => String(prof(c)))
     .replace(/\{(\d+)\+pb\}/g, (_, n) => String(Number(n) + prof(c)));
