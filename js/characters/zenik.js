@@ -1,7 +1,7 @@
 // Build data for Morok Zenovich Nikolov, codename Zenik, the Hexblood Monk (Warrior of Shadow). Claude edits this on level-ups; the app never does.
 // Every number shown on the sheet must match Characters/Zenik.md.
 export const ZENIK = {
-  buildVersion: 5,
+  buildVersion: 6,
   id: 'zenik',
   // Saves, backups and the storage probe live under this name. Never change it: saved data would be lost.
   storageId: 'zenik-sheet',
@@ -75,15 +75,16 @@ export const ZENIK = {
   },
 
   // Hold a foe table on the Play tab: who rolls to hold it, then the foe's escape check (an action).
+  // Ath = Athletics, Acro = Acrobatics, SoH = Sleight of Hand.
   // Net p227, Unarmed Strike p377, Grappling p367, Rope p228, Manacles p226 (PHB'24).
   holdPanel: {
     title: 'Hold a foe',
     note: '* Utilize, once held',
     items: [
-      { name: 'Net, 15 ft', hold: 'Foe: Dex save {dc:dex}', escape: 'Str 10 or cut' },
-      { name: 'Grapple', hold: 'Foe: Str/Dex save {dc:dex}', escape: 'Str/Dex {dc:dex}' },
-      { name: 'Rope*', hold: 'You: d20 {skill:sleightOfHand} vs 10', escape: 'Dex 15/Str 20' },
-      { name: 'Manacles*', hold: 'You: d20 {skill:sleightOfHand} vs 13', escape: 'Dex 20/Str 25' },
+      { name: 'Net, 15 ft', hold: 'Foe: Dex save {dc:dex}', escape: 'Ath 10/AC 10, 5 HP' },
+      { name: 'Grapple', hold: 'Foe: Str/Dex save {dc:dex}', escape: 'Ath/Acro {dc:dex}' },
+      { name: 'Rope*', hold: 'You: SoH {skill:sleightOfHand} vs 10', escape: 'Acro 15/Ath 20' },
+      { name: 'Manacles*', hold: 'You: SoH {skill:sleightOfHand} vs 13', escape: 'SoH 20/Ath 25' },
     ],
   },
 
@@ -154,7 +155,7 @@ export const ZENIK = {
       'Potion of Healing ×2 (Bonus Action, drink or give within 5 ft: 2d4 + 2)',
       'Acid ×2 (replaces an attack: 20 ft, Dex save DC 13 or 2d6 acid)',
       'Oil ×5 (replaces an attack: 20 ft, Dex save DC 13 or oiled, +5 fire if it takes fire within 1 min · Utilize: 5-ft square, lit: 5 fire · lantern: 6 hours)',
-      'Net ×2 (replaces an attack: 15 ft, Dex save DC 13 or Restrained · escape: action, DC 10 Athletics)',
+      'Net ×2 (replaces an attack: 15 ft, Dex save DC 13 or Restrained · escape: action, DC 10 Athletics, or destroy it: AC 10, 5 HP, immune to bludgeoning, poison and psychic)',
       'Theki Root ×5 (2014 · action: Advantage on saves vs poison for 8 hours)',
       'Wildroot ×2 (2014 · rub on a wound: ends Poisoned)',
       "Tinker's Tools (Dex +5 · Utilize: Tiny scrap item, DC 20)",
@@ -162,10 +163,10 @@ export const ZENIK = {
       "Healer's Kit (10 uses · Utilize: stabilize a creature at 0 HP, no check)",
       "Climber's Kit (Utilize: anchor, fall at most 25 ft · Bonus Action to undo)",
       'Hooded Lantern (bright 30 ft + dim 30 ft · Bonus Action: hood down, dim 5 ft)',
-      'Rope (Utilize: tie a knot, DC 10 Sleight of Hand · bind a Grappled, Incapacitated or Restrained creature · escape: action, DC 15 Acrobatics, or burst DC 20 Athletics)',
+      'Rope ×2 (Utilize: tie a knot, DC 10 Sleight of Hand · bind a Grappled, Incapacitated or Restrained creature · escape: action, DC 15 Acrobatics, or burst DC 20 Athletics)',
       'Grappling Hook (Utilize: throw 50 ft, DC 13 Acrobatics to catch · climb the Rope)',
-      'Iron Spikes ×20 (Utilize: hammer into wood or earth with the baton · jam a door, or then tie a Rope or Chain)',
-      'Manacles ×2 (Utilize: bind a Grappled, Incapacitated or Restrained creature, DC 13 Sleight of Hand · escape DC 20)',
+      'Iron Spikes ×10 (Utilize: hammer into wood or earth with the baton · jam a door, or then tie a Rope or Chain)',
+      'Manacles (Utilize: bind a Grappled, Incapacitated or Restrained creature, DC 13 Sleight of Hand · escape DC 20)',
       'Caltrops ×2 (bags · Utilize: 5-ft square · on entering: Dex save DC 15 or 1 piercing and Speed 0 until its next turn)',
       'Ball Bearings (Utilize: 10-ft square, Dex save DC 10 or Prone)',
       'String (10 ft · tripwire with the Bell)',
@@ -204,16 +205,26 @@ export const ZENIK = {
   attunementSlots: 3,
 };
 
-// Builds 2 to 4 had shorter lines for these: a save that still has that list exactly gets the new one.
-const OLD_LINES = {
+// Gear lists from earlier builds: a save that still has one exactly gets the new list.
+const olderPack = (pack, changes) => pack.map((line) => changes[line] ?? line);
+const BUILD_5_PACK = olderPack(ZENIK.gearDefaults.pack, {
+  'Net ×2 (replaces an attack: 15 ft, Dex save DC 13 or Restrained · escape: action, DC 10 Athletics, or destroy it: AC 10, 5 HP, immune to bludgeoning, poison and psychic)':
+    'Net ×2 (replaces an attack: 15 ft, Dex save DC 13 or Restrained · escape: action, DC 10 Athletics)',
+  'Rope ×2 (Utilize: tie a knot, DC 10 Sleight of Hand · bind a Grappled, Incapacitated or Restrained creature · escape: action, DC 15 Acrobatics, or burst DC 20 Athletics)':
+    'Rope (Utilize: tie a knot, DC 10 Sleight of Hand · bind a Grappled, Incapacitated or Restrained creature · escape: action, DC 15 Acrobatics, or burst DC 20 Athletics)',
+  'Iron Spikes ×10 (Utilize: hammer into wood or earth with the baton · jam a door, or then tie a Rope or Chain)':
+    'Iron Spikes ×20 (Utilize: hammer into wood or earth with the baton · jam a door, or then tie a Rope or Chain)',
+  'Manacles (Utilize: bind a Grappled, Incapacitated or Restrained creature, DC 13 Sleight of Hand · escape DC 20)':
+    'Manacles ×2 (Utilize: bind a Grappled, Incapacitated or Restrained creature, DC 13 Sleight of Hand · escape DC 20)',
+});
+const BUILD_2_PACK = olderPack(BUILD_5_PACK, {
   'Rope (Utilize: tie a knot, DC 10 Sleight of Hand · bind a Grappled, Incapacitated or Restrained creature · escape: action, DC 15 Acrobatics, or burst DC 20 Athletics)':
     'Rope (Utilize: tie a knot, DC 10 Sleight of Hand · bind a Grappled creature, escape DC 15 Acrobatics)',
   'Iron Spikes ×20 (Utilize: hammer into wood or earth with the baton · jam a door, or then tie a Rope or Chain)':
     'Iron Spikes ×20 (Utilize: hammer in with the baton · jam a door, tie a Rope)',
   'Caltrops ×2 (bags · Utilize: 5-ft square · on entering: Dex save DC 15 or 1 piercing and Speed 0 until its next turn)':
     'Caltrops ×2 (bags · Utilize: 5-ft square, Dex save DC 15 or 1 piercing and Speed 0)',
-};
-ZENIK.legacyDefaults.push({ gear: {
-  equipped: ZENIK.gearDefaults.equipped,
-  pack: ZENIK.gearDefaults.pack.map((line) => OLD_LINES[line] ?? line),
-} });
+});
+for (const pack of [BUILD_2_PACK, BUILD_5_PACK]) {
+  ZENIK.legacyDefaults.push({ gear: { equipped: ZENIK.gearDefaults.equipped, pack } });
+}

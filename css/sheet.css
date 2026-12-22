@@ -168,11 +168,15 @@ textarea { display: block; resize: vertical; margin-top: 4px; line-height: 1.4; 
 .chips .hex-pick { flex: 1; min-width: 0; width: auto; }
 
 /* Hold a foe table: item, who rolls to hold it, the foe's escape check. */
-.hold { width: 100%; border-collapse: collapse; line-height: 1.2; }
-.hold th, .hold td { padding: 0 6px 0 0; text-align: left; font-weight: 400; white-space: nowrap; }
+.hold { display: block; line-height: 1.2; }
+.hold tbody { display: block; }
+/* Each row fits by itself, so one long escape entry doesn't widen the whole column; it wraps if the panel is too narrow. */
+.hold tr { display: flex; flex-wrap: wrap; column-gap: 6px; }
+.hold th, .hold td { padding: 0; text-align: left; font-weight: 400; white-space: nowrap; }
+.hold th:first-child, .hold td:first-child { flex: 0 0 4.9em; }
 .hold td { color: var(--text); }
 .hold td:first-child { font-weight: 600; }
-.hold th:last-child, .hold td:last-child { padding-right: 0; text-align: right; }
+.hold th:last-child, .hold td:last-child { margin-left: auto; text-align: right; }
 
 /* A stat cell that is also a toggle (Burst of Speed on the Speed cell). */
 .stat-btn { display: block; width: 100%; min-width: 0; text-align: left; padding: 0 6px; line-height: 1.2; }
