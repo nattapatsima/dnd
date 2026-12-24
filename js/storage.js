@@ -11,7 +11,6 @@ export function storageKeys(c) {
     state: `${app}/state`,
     corrupt: `${app}/corrupt`,
     probe: `${app}/probe`,
-    backupPrefix: app.replace(/-sheet$/, ''),
   };
 }
 
@@ -136,11 +135,12 @@ export function migrateState(raw, c) {
   return s;
 }
 
+// The file is named after the character; the app name inside it, which import checks, never changes.
 export function exportBackup(state, now, c) {
   const pad = (n) => String(n).padStart(2, '0');
   const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   return {
-    filename: `${storageKeys(c).backupPrefix}-backup-${date}.json`,
+    filename: `${c.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-backup-${date}.json`,
     text: JSON.stringify({ app: storageKeys(c).app, exportedAt: now.toISOString(), state }, null, 2),
   };
 }

@@ -270,3 +270,12 @@ test('last backup date: day and month, with the year when not this year', () => 
   ok(notes('2025-11-30T09:00:00').includes('Last backup: 30 Nov 2025 ·'), 'another year');
   ok(notes(null).includes('Last backup: never ·'), 'never');
 });
+
+test('every backup file is named after its character and imports again', () => {
+  const names = [SNIPER, DYME, BARD, ZENIK, VICTOR].map((c) => {
+    const b = exportBackup({ ...defaultState(c), coins: { ...defaultState(c).coins, gp: 77 } }, new Date('2026-12-24T12:00:00'), c);
+    eq(parseBackup(b.text, c).coins.gp, 77, c.name);
+    return b.filename.replace('-backup-2026-12-24.json', '');
+  });
+  eq(names, ['phantom-sniper', 'dyme', 'autognome-bard', 'zenik', 'victor']);
+});

@@ -1,11 +1,11 @@
 // Build data for the Phantom Sniper. Claude edits this on level-ups; the app never does.
 // Every number shown on the sheet must match Characters/Phantom Sniper.md.
 export const CHARACTER = {
-  buildVersion: 6,
+  buildVersion: 7,
   id: 'sniper',
   // Saves, backups and the storage probe live under this name. Never change it: saved data would be lost.
   storageId: 'quickstep-sheet',
-  label: 'Quickstep',
+  label: 'Phantom Sniper',
   name: 'Phantom Sniper',
   level: 3,
   classLine: 'Rogue 3 (Umbral Binder) · level 3',

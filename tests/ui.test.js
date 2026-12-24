@@ -85,7 +85,7 @@ test('import rejects a wrong file and keeps state', async () => {
   click(root, 'damage');
   click(root, 'tab', 'notes');
   await importFile(root, '{"app":"other"}');
-  eq(text(root, '#message'), 'Not a Quickstep backup file');
+  eq(text(root, '#message'), 'Not a Phantom Sniper backup file');
   click(root, 'tab', 'play');
   eq(text(root, '#hp'), '18');
 });

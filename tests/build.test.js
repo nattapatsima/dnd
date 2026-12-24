@@ -43,7 +43,7 @@ test('a backup only restores into its own build', () => {
   eq(b.filename, 'bare-backup-2026-11-16.json');
   let msg = '';
   try { parseBackup(b.text, sniper); } catch (e) { msg = e.message; }
-  eq(msg, 'Not a Quickstep backup file');
+  eq(msg, 'Not a Phantom Sniper backup file');
   eq(parseBackup(b.text, bare).hp.max, bare.hp.max);
 });
 
@@ -80,7 +80,7 @@ test('Jack of All Trades and the Spell slots panel belong to the bard only', () 
 
 test("the bard's backup is refused by the sniper and Dyme", () => {
   const text = exportBackup(defaultState(BARD), new Date(), BARD).text;
-  for (const [c, msg] of [[sniper, 'Not a Quickstep backup file'], [DYME, 'Not a Dyme backup file']]) {
+  for (const [c, msg] of [[sniper, 'Not a Phantom Sniper backup file'], [DYME, 'Not a Dyme backup file']]) {
     let got = '';
     try { parseBackup(text, c); } catch (e) { got = e.message; }
     eq(got, msg);

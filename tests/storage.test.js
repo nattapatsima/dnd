@@ -67,7 +67,7 @@ test('removed resources are dropped', () => eq(
 
 test('export file', () => {
   const b = exportBackup(defaultState(c), new Date('2026-10-30T12:00:00'), c);
-  eq(b.filename, 'quickstep-backup-2026-10-30.json');
+  eq(b.filename, 'phantom-sniper-backup-2026-10-30.json');
   eq(JSON.parse(b.text).app, 'quickstep-sheet');
 });
 
@@ -75,7 +75,7 @@ test('parseBackup rejects', () => {
   for (const t of ['not json', '{}', '{"app":"other"}']) {
     let msg = '';
     try { parseBackup(t, c); } catch (e) { msg = e.message; }
-    eq(msg, 'Not a Quickstep backup file', t);
+    eq(msg, 'Not a Phantom Sniper backup file', t);
   }
 });
 
