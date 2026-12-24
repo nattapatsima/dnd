@@ -1,7 +1,7 @@
 // Build data for Morok Zenovich Nikolov, codename Zenik, the Hexblood Monk (Warrior of Shadow). Claude edits this on level-ups; the app never does.
 // Every number shown on the sheet must match Characters/Zenik.md.
 export const ZENIK = {
-  buildVersion: 6,
+  buildVersion: 7,
   id: 'zenik',
   // Saves, backups and the storage probe live under this name. Never change it: saved data would be lost.
   storageId: 'zenik-sheet',
@@ -134,6 +134,7 @@ export const ZENIK = {
     'Matchless Pipe-baton: retractable baton with Light Hammer stats (Light, Thrown 20/60), a Monk weapon',
     'Hex and Minor Illusion: carried Material components, no Component Pouch (DM to confirm)',
     'Matchless Pipe lights the Hooded Lantern, no Tinderbox (DM to confirm)',
+    'Boot switchblade: a normal Dagger in a spring sheath made with Tinker\'s Tools (DM to confirm)',
   ],
   // Last line of the abilities box on the Play tab.
   traitsLine: 'Fey · Resistance to psychic · Darkvision 120 ft',
@@ -145,6 +146,7 @@ export const ZENIK = {
   gearDefaults: {
     equipped: [
       'Matchless Pipe-baton (Light Hammer: 1d6 + 3 bludgeoning, thrown 20/60 · lights itself)',
+      'Dagger (switchblade in the boot: 1d6 + 3 piercing, thrown 20/60)',
       'Dart ×20 (1d4 + 3 piercing, 20/60)',
       'Devil Mask (Disadvantage on Insight or Investigation checks to discern your identity or intentions)',
       "Traveler's Clothes",
@@ -225,6 +227,8 @@ const BUILD_2_PACK = olderPack(BUILD_5_PACK, {
   'Caltrops ×2 (bags · Utilize: 5-ft square · on entering: Dex save DC 15 or 1 piercing and Speed 0 until its next turn)':
     'Caltrops ×2 (bags · Utilize: 5-ft square, Dex save DC 15 or 1 piercing and Speed 0)',
 });
-for (const pack of [BUILD_2_PACK, BUILD_5_PACK]) {
-  ZENIK.legacyDefaults.push({ gear: { equipped: ZENIK.gearDefaults.equipped, pack } });
+// Build 7 added the Dagger.
+const BUILD_6_EQUIPPED = ZENIK.gearDefaults.equipped.filter((line) => !line.startsWith('Dagger ('));
+for (const pack of [BUILD_2_PACK, BUILD_5_PACK, ZENIK.gearDefaults.pack]) {
+  ZENIK.legacyDefaults.push({ gear: { equipped: BUILD_6_EQUIPPED, pack } });
 }

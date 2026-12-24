@@ -87,7 +87,7 @@ test('Zenik: a sheet saved before the new name keeps its table state; a typed na
   const after = JSON.parse(storage.getItem('zenik-sheet/state'));
   eq([after.hp.current, after.coins.gp, after.gear.pack.at(-1)], [11, 42, 'Stolen ledger'], 'table state kept');
   eq(root.querySelector('.title b').textContent, 'Morok Zenovich Nikolov', 'new name on an old save');
-  ok(root.querySelector('#message').textContent.includes('Updated to v6'), 'update notice');
+  ok(root.querySelector('#message').textContent.includes('Updated to v7'), 'update notice');
   const typed = open({ ...before, notes: { ...before.notes, name: 'The Major' } });
   eq(typed.root.querySelector('.title b').textContent, 'The Major', 'typed name');
 });
@@ -134,6 +134,9 @@ test("Zenik: an untouched build-1 gear list updates; an edited one is kept", () 
   const build5 = c.legacyDefaults[2].gear;
   ok(build5.pack.some((l) => l.startsWith('Manacles ×2 (')), 'build 5 list kept as it was');
   eq(migrateState(saved(build5), c).gear, c.gearDefaults, 'untouched build 5: new lists');
+  const build6 = c.legacyDefaults[3].gear;
+  ok(!build6.equipped.some((l) => l.startsWith('Dagger')), 'build 6 had no Dagger');
+  eq(migrateState(saved(build6), c).gear, c.gearDefaults, 'untouched build 6: new lists');
   const edited = { equipped: old.equipped, pack: [...old.pack, 'Stolen ledger'] };
   eq(migrateState(saved(edited), c).gear.pack.at(-1), 'Stolen ledger', 'edited: kept');
 });
