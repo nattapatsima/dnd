@@ -203,7 +203,7 @@ test('Victor: no unfilled number placeholders anywhere', () => {
 });
 
 test('other characters get no Companions tab, item chips or new saved fields', () => {
-  for (const other of [SNIPER, DYME, BARD, ZENIK]) {
+  for (const other of [SNIPER, DYME, ZENIK]) {
     const s = defaultState(other);
     ok(!('items' in s) && !('companions' in s), `${other.name}: save`);
     ok(!renderHeader(other, s, 'play').includes('data-arg="companions"'), `${other.name}: tab`);

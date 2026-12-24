@@ -7,7 +7,7 @@ import * as d from '../js/derive.js';
 import { defaultState, reduce } from '../js/state.js';
 import { storageKeys, parseBackup, exportBackup } from '../js/storage.js';
 import { renderPlay } from '../js/render-play.js';
-import { renderChecks, renderFeatures, renderGear, renderHeader, renderSpells } from '../js/render-tabs.js';
+import { renderChecks, renderCompanions, renderFeatures, renderGear, renderHeader, renderSpells } from '../js/render-tabs.js';
 import { CHARACTER as SNIPER } from '../js/character.js';
 
 const s0 = defaultState(c);
@@ -32,12 +32,12 @@ test('Bard: Starry Wisp', () => {
   eq([d.toHit(c, shot), d.damageText(c, shot)], [7, '2d8']);
 });
 
-test('Bard: daily uses and slots at level 5', () => {
+test('Bard: daily uses and slots at level 6', () => {
   eq(c.resources.map((r) => [r.id, d.resourceMax(c, r)]), [
-    ['slot1', 4], ['slot2', 3], ['slot3', 2], ['inspiration', 4], ['builtForSuccess', 3], ['secondSkin', 1], ['creation', 1],
+    ['slot1', 4], ['slot2', 3], ['slot3', 3], ['inspiration', 4], ['builtForSuccess', 3], ['secondSkin', 1], ['creation', 1], ['animating', 1],
   ]);
   for (const key of ['shotsFired', 'bullets', 'bind', 'trancePick']) ok(!(key in s0), `no ${key}`);
-  eq(s0.hp, { current: 38, temp: 0, max: 38 });
+  eq(s0.hp, { current: 45, temp: 0, max: 45 });
   eq(s0.coins.gp, 106);
 });
 
@@ -48,7 +48,7 @@ test('Bard Play tab', () => {
     'Key spells', 'Healing Word', 'Bonus Action · 2d4 + 4', 'Command', 'Wis save DC 15', 'Silvery Barbs', 'Reaction',
     'Spell slots', 'Level 1', 'Level 2', 'Level 3', 'Bardic Insp. d8', 'Built for Success', 'Second Skin', 'Performance of Creation',
     'Mote: check, roll the die twice · attack, thunder (Con save DC 15) · save, temp HP die + 4',
-    'Hit dice 5d8 + 2', 'Size</div><b>S</b>', 'Performance +10 ●●', 'save +7 ●',
+    'Hit dice 6d8 + 2', 'Size</div><b>S</b>', 'Performance +10 ●●', 'save +7 ●',
   ]) ok(h.includes(t), t);
   for (const t of ['Sneak Attack', 'Assisted Aim', 'Reload', 'Steady Aim', 'Other attacks', 'Darkvision', 'label">Size S']) ok(!h.includes(t), `no ${t}`);
 });
@@ -56,7 +56,7 @@ test('Bard Play tab', () => {
 test('Bard Features, Checks and Gear', () => {
   const f = renderFeatures(c);
   for (const t of ['Specialized Design', 'Mass Healing Word',
-    'Armored Casing', 'Mote of Potential', 'Performance of Creation', 'Actor', 'Wis (Insight) DC 15', 'Second Skin', 'Cha save DC 16', 'up to 100 gp', 'Font of Inspiration']) ok(f.includes(t), t);
+    'Armored Casing', 'Mote of Potential', 'Performance of Creation', 'Actor', 'Wis (Insight) DC 15', 'Second Skin', 'Cha save DC 16', 'up to 120 gp, Large', 'Animating Performance', 'Font of Inspiration']) ok(f.includes(t), t);
   ok(!f.includes('Sharp Eye:'), 'Sharp Eye not taken');
   const ch = renderChecks(c, s0);
   for (const t of ['Disguise kit', "Tinker's tools", "Weaver's tools", 'Harp', 'Lute', 'Viol', 'Deception</span><span>+5', 'Common, Dwarvish, Halfling']) ok(ch.includes(t), t);
@@ -83,14 +83,14 @@ test('Bard mounts and saves under its own key', () => {
   click(root, 'use', 'slot1:0');
   ok(JSON.parse(storage.getItem('autognome-sheet/state')).uses.slot1[0], 'bard save written');
   ok(storage.getItem('dyme-sheet/state') === null, 'Dyme save untouched');
-  eq(text(root, '#hp'), '38');
+  eq(text(root, '#hp'), '45');
 });
 
 test('spell slots sit in their own panel, not under Daily uses', () => {
   const el = document.createElement('div');
   el.innerHTML = renderPlay(c, s0, {});
   const slots = el.querySelector('[data-box="slots"]');
-  ok(slots && slots.querySelectorAll('[data-action="use"]').length === 9, 'four level 1, three level 2 and two level 3 dots');
+  ok(slots && slots.querySelectorAll('[data-action="use"]').length === 10, 'four level 1, three level 2 and three level 3 dots');
   ok(!el.querySelectorAll('.play > .col')[2].textContent.includes('Level 1'), 'not in the right column');
 });
 
@@ -111,11 +111,11 @@ test('the bard gets separate Features and Spells tabs; the others keep theirs', 
 
 test('Spells tab: spellcasting line, levels with slot dots, casting-time order', () => {
   const h = renderSpells(c, s0);
-  ok(h.includes('Charisma · save DC 15 · spell attack +7 · slots: Level 1 ×4, Level 2 ×3, Level 3 ×2'), 'spellcasting line on top');
+  ok(h.includes('Charisma · save DC 15 · spell attack +7 · slots: Level 1 ×4, Level 2 ×3, Level 3 ×3'), 'spellcasting line on top');
   for (const t of ['Cantrips', 'Level 1', 'Level 2', 'Level 3']) ok(h.includes(`>${t}<`), t);
-  ok(h.includes('data-arg="slot1:3"') && h.includes('data-arg="slot2:2"') && h.includes('data-arg="slot3:1"'), 'slot dots on the level headers');
+  ok(h.includes('data-arg="slot1:3"') && h.includes('data-arg="slot2:2"') && h.includes('data-arg="slot3:2"'), 'slot dots on the level headers');
   eq(order(h), ['Prestidigitation', 'Starry Wisp', 'Mending', 'Command', 'Creeping Touch', 'Healing Word',
-    'Feather Fall', 'Silvery Barbs', 'Alter Self', 'Enlarge/Reduce', 'Silence', 'Dispel Magic', 'Feign Death']);
+    'Feather Fall', 'Silvery Barbs', 'Alter Self', 'Enlarge/Reduce', 'Silence', 'Dispel Magic', 'Feign Death', 'Hypnotic Pattern']);
 });
 
 test('Spells tab: stat lines, worked numbers, upcast and tags', () => {
@@ -129,7 +129,7 @@ test('Spells tab: stat lines, worked numbers, upcast and tags', () => {
 });
 
 test('no unfilled number placeholders anywhere on the bard sheet', () => {
-  const all = renderPlay(c, s0, {}) + renderFeatures(c) + renderSpells(c, s0) + renderChecks(c, s0);
+  const all = renderPlay(c, s0, {}) + renderFeatures(c) + renderSpells(c, s0) + renderChecks(c, s0) + renderCompanions(c, s0);
   ok(!/\{[^}]*\}/.test(all), all.match(/\{[^}]*\}/)?.[0] ?? 'none');
 });
 
@@ -165,12 +165,14 @@ test('Font of Inspiration: a short rest restores Bardic Inspiration, not slots',
   ok(o.uses.slot1[0], 'slot still spent');
 });
 
-test('a level 4 save keeps its damage after the level 5 update', () => {
-  const old = JSON.stringify({ ...s0, hp: { current: 20, temp: 0, max: 31 } });
+test('a level 5 save keeps its damage and spent slots after the level 6 update', () => {
+  const old = JSON.stringify({ ...s0, lastSeenBuild: 3, companions: undefined, hp: { current: 20, temp: 0, max: 38 }, uses: { ...s0.uses, slot3: [true, true], animating: undefined } });
   const storage = mem();
   storage.setItem('autognome-sheet/state', old);
   const { root } = mountFresh({ character: c, storage });
-  eq(text(root, '#hp'), '27', '20 of 31 becomes 27 of 38');
+  eq(text(root, '#hp'), '27', '20 of 38 becomes 27 of 45');
+  const saved = JSON.parse(storage.getItem('autognome-sheet/state'));
+  eq([saved.uses.slot3, saved.uses.animating, saved.companions.item], [[true, true, false], [false], { current: 40, temp: 0, max: 40 }], 'new slot unspent, item ready');
 });
 
 test('a level 4 save keeps everything the player typed', () => {
@@ -180,4 +182,14 @@ test('a level 4 save keeps everything the player typed', () => {
   const { app } = mountFresh({ character: c, storage });
   const s = app.getState();
   eq([s.gear.equipped, s.gear.pack, s.notes.bio, s.notes.session, s.coins.gp], [['My cloak'], ['Chalk'], 'Clockwork', 'Met Kueg', 12]);
+});
+
+test('Companions tab: the Dancing Item with worked numbers and its own free use', () => {
+  const { root } = mountFresh({ character: c, storage: mem() });
+  ok(!root.querySelector('[data-arg="animating:0"]'), 'not under Daily uses');
+  click(root, 'tab', 'companions');
+  const card = root.querySelector('[data-companion="item"]');
+  eq(text(root, '[data-companion="item"] [data-hp]'), '40 / 40');
+  for (const t of ['AC16', '+7, 5 ft, a target you can see, 1d10 + 3 force', 'Str 18', 'Bardic Inspiration commands it too']) ok(card.textContent.includes(t), t);
+  ok(card.querySelector('[data-arg="animating:0"]'), 'free use on the card');
 });

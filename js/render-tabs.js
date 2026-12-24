@@ -98,19 +98,19 @@ function companionCard(c, state, ui, p) {
 <div class="error" role="alert">${ui.errorAt === p.id ? esc(ui.error ?? '') : ''}</div>
 ${hp.current === 0 ? `<div class="b">${esc(p.gone)}</div>` : ''}`;
   return `<div class="panel" data-companion="${p.id}">
-<div class="row"><b>${esc(p.name)}</b><span class="label">${esc(p.source)}</span></div>
+<div><div class="row"><b>${esc(p.name)}</b><span class="label">${esc(p.source)}</span></div>
 <div class="label">${esc(p.kind)}</div>
 ${there ? hitPoints : '<div class="b">Not made: turn it on under Magic items on the Play tab.</div>'}
 ${c.resources.filter((r) => r.companion === p.id).map(useRow(state)).join('')}
 <div class="companion-stats">${p.stats.map(([label, value]) => `<div><div class="label">${esc(label)}</div><b>${esc(fillNumbers(c, value))}</b></div>`).join('')}</div>
-<div class="companion-abilities">${ABILITIES.map(([k, label]) => `<div><div class="label">${label} ${p.abilities[k]}</div>${fmt(abilityMod(p.abilities[k]))}</div>`).join('')}</div>
-${p.lines.map((l) => `<div class="feature"><b>${esc(l.name)}</b> · ${esc(fillNumbers(c, l.text))}</div>`).join('')}
+<div class="companion-abilities">${ABILITIES.map(([k, label]) => `<div><div class="label">${label} ${p.abilities[k]}</div>${fmt(abilityMod(p.abilities[k]))}</div>`).join('')}</div></div>
+<div>${p.lines.map((l) => `<div class="feature"><b>${esc(l.name)}</b> · ${esc(fillNumbers(c, l.text))}</div>`).join('')}</div>
 </div>`;
 }
 
 export function renderCompanions(c, state, ui = {}) {
   // The message line (with Undo) goes on top: the cards can be longer than the screen.
-  return `${messageLine(ui)}<div class="companions">${c.companions.map((p) => companionCard(c, state, ui, p)).join('')}</div>`;
+  return `${messageLine(ui)}<div class="companions${c.companions.length === 1 ? ' one' : ''}">${c.companions.map((p) => companionCard(c, state, ui, p)).join('')}</div>`;
 }
 
 export function renderGear(c, state) {

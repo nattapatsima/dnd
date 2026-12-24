@@ -157,7 +157,7 @@ export function renderPlay(c, state, ui = {}) {
       ${stat('AC', acNow(c, state))}${stat('Init', fmt(abilityMod(c.abilities.dex)))}${c.effects?.burst ? burstCell(c, t) : stat('Speed', speedNow(c, t))}
       ${stat('Prof', fmt(profBonus(c.level)))}${fifthCell}${stat('Passive', passive(c, 'perception'))}
     </div>
-    <div class="row tight">${sizeInGrid ? '' : `<span class="label">Size ${c.size}</span>`}<span class="label">${hitDice}</span></div>
+    <div class="row tight">${sizeInGrid ? '' : `<span class="label">Size ${c.size}</span>`}<span class="label${dice.length === 1 && dice[0].count > 5 ? ' many-dice' : ''}">${hitDice}</span></div>
   </section>
 
   <section class="col">
