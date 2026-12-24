@@ -178,6 +178,16 @@ textarea { display: block; resize: vertical; margin-top: 4px; line-height: 1.4; 
 .hold td:first-child { font-weight: 600; }
 .hold th:last-child, .hold td:last-child { margin-left: auto; text-align: right; }
 
+/* Companions tab: one card per companion. */
+.companions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+.companions > .panel { margin-top: 0; }
+.companions .btnrow { margin-top: 6px; }
+.companions .btnrow > button { padding: 0 6px; }
+.companion-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
+.companion-stats b { font-size: 18px; }
+.companion-abilities { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; margin: 6px 0; text-align: center; }
+@media (max-width: 900px) { .companions { grid-template-columns: minmax(0, 1fr); } }
+
 /* A stat cell that is also a toggle (Burst of Speed on the Speed cell). */
 .stat-btn { display: block; width: 100%; min-width: 0; text-align: left; padding: 0 6px; line-height: 1.2; }
 .stat-btn.on { background: var(--accent-bg); border-color: var(--accent); }

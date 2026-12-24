@@ -1,13 +1,14 @@
 // Header and the Checks, Features (and spells), Spells, Gear and Notes tabs.
 import {
-  SKILLS, abilityMod, fillNumbers, fmt, hasSpellSlots, passive, saveBonus, skillBonus, skillMark, spellAttack, spellDC, toolBonus, toolsWithTrance,
+  SKILLS, abilityMod, attunedCount, fillNumbers, fmt, hasSpellSlots, passive, saveBonus, skillBonus, skillMark, spellAttack, spellDC, toolBonus, toolsWithTrance, madeItems,
 } from './derive.js';
-import { dots, esc, messageLine } from './render-play.js';
+import { ABILITIES, dots, esc, messageLine, useRow } from './render-play.js';
 
-// Builds with spell slots (full casters) get their own Spells tab; the others keep one combined tab.
+// Builds with spell slots get their own Spells tab; the others keep one combined tab.
 function tabsFor(c) {
-  if (!hasSpellSlots(c)) return [['play', 'Play'], ['checks', 'Checks'], ['features', 'Features and spells'], ['gear', 'Gear'], ['notes', 'Notes']];
-  return [['play', 'Play'], ['checks', 'Checks'], ['features', 'Features'], ['spells', 'Spells'], ['gear', 'Gear'], ['notes', 'Notes']];
+  const middle = hasSpellSlots(c) ? [['features', 'Features'], ['spells', 'Spells']] : [['features', 'Features and spells']];
+  if (c.companions) middle.push(['companions', 'Companions']);
+  return [['play', 'Play'], ['checks', 'Checks'], ...middle, ['gear', 'Gear'], ['notes', 'Notes']];
 }
 const ABILITY_NAMES = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
 const COINS = ['cp', 'sp', 'ep', 'gp', 'pp'];
@@ -85,11 +86,38 @@ export function renderSpells(c, state) {
   return `${spellcastingPanel(c)}${sections}`;
 }
 
+// Companions tab: one card per companion, with its hit points, uses and stat block.
+// ui.errorAt says which card asked for an amount.
+function companionCard(c, state, ui, p) {
+  const there = !p.item || madeItems(c, state).some((i) => i.id === p.item);
+  const hp = state.companions[p.id];
+  const button = (action, label) => `<button data-action="companion-${action}" data-arg="${p.id}">${esc(label)}</button>`;
+  const hitPoints = `<div class="row"><span class="big" data-hp>${hp.current} / ${hp.max}</span><span class="muted">temp ${hp.temp}</span></div>
+<input data-companion-amount="${p.id}" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Amount" aria-label="Amount for ${esc(p.name)}">
+<div class="btnrow">${button('damage', 'Damage')}${button('heal', 'Heal')}${button('temp', 'Temp')}${button('renew', p.renew)}</div>
+<div class="error" role="alert">${ui.errorAt === p.id ? esc(ui.error ?? '') : ''}</div>
+${hp.current === 0 ? `<div class="b">${esc(p.gone)}</div>` : ''}`;
+  return `<div class="panel" data-companion="${p.id}">
+<div class="row"><b>${esc(p.name)}</b><span class="label">${esc(p.source)}</span></div>
+<div class="label">${esc(p.kind)}</div>
+${there ? hitPoints : '<div class="b">Not made: turn it on under Magic items on the Play tab.</div>'}
+${c.resources.filter((r) => r.companion === p.id).map(useRow(state)).join('')}
+<div class="companion-stats">${p.stats.map(([label, value]) => `<div><div class="label">${esc(label)}</div><b>${esc(fillNumbers(c, value))}</b></div>`).join('')}</div>
+<div class="companion-abilities">${ABILITIES.map(([k, label]) => `<div><div class="label">${label} ${p.abilities[k]}</div>${fmt(abilityMod(p.abilities[k]))}</div>`).join('')}</div>
+${p.lines.map((l) => `<div class="feature"><b>${esc(l.name)}</b> · ${esc(fillNumbers(c, l.text))}</div>`).join('')}
+</div>`;
+}
+
+export function renderCompanions(c, state, ui = {}) {
+  // The message line (with Undo) goes on top: the cards can be longer than the screen.
+  return `${messageLine(ui)}<div class="companions">${c.companions.map((p) => companionCard(c, state, ui, p)).join('')}</div>`;
+}
+
 export function renderGear(c, state) {
   return `<div class="panel"><div class="label">Equipped · one item per line</div><textarea data-gear="equipped" rows="4">${esc(state.gear.equipped.join('\n'))}</textarea></div>
 <div class="panel"><div class="label">Pack · one item per line</div><textarea data-gear="pack" rows="5">${esc(state.gear.pack.join('\n'))}</textarea></div>
 <div class="coins">${COINS.map((coin) => `<label class="panel"><span class="label">${coin.toUpperCase()}</span><input data-coin="${coin}" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="${state.coins[coin]}"></label>`).join('')}</div>
-<div class="row gear-foot"><span>Attunement 0 / ${c.attunementSlots}</span>${c.rifle ? `<span class="row"><span>Spare bullets</span><span class="stepper"><button data-action="bullets" data-arg="-1" aria-label="Remove a bullet">−</button><b id="bullets">${state.bullets}</b><button data-action="bullets" data-arg="+1" aria-label="Add a bullet">+</button></span></span>` : ''}</div>
+<div class="row gear-foot"><span>Attunement ${attunedCount(c, state)} / ${c.attunementSlots}</span>${c.rifle ? `<span class="row"><span>Spare bullets</span><span class="stepper"><button data-action="bullets" data-arg="-1" aria-label="Remove a bullet">−</button><b id="bullets">${state.bullets}</b><button data-action="bullets" data-arg="+1" aria-label="Add a bullet">+</button></span></span>` : ''}</div>
 ${c.rifle ? `<div class="label">Plus ${c.rifle.shots} in the rifle when loaded · Reload on the Play tab refills it from these</div>` : ''}`;
 }
 

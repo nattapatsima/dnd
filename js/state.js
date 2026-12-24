@@ -1,5 +1,5 @@
 // Table state: everything the player changes at the table. Pure functions only.
-import { effectKeys, resourceMax } from './derive.js';
+import { companionMax, effectKeys, resourceMax } from './derive.js';
 
 // 2: hit dice are tracked per die type ({ d8: [...], d10: [...] }).
 // 3: arrows replaced by rifle shots (shotsFired flags) and spare bullets; conditions and exhaustion removed.
@@ -17,6 +17,16 @@ const clearedSaves = () => ({ success: flags(3), failure: flags(3) });
 const totalHitDice = (c) => c.hp.hitDice.reduce((n, h) => n + h.count, 0);
 const hitDieWord = (c) => (totalHitDice(c) === 1 ? 'die' : 'dice');
 export const hitDiceFlags = (c) => Object.fromEntries(c.hp.hitDice.map((h) => [`d${h.die}`, flags(h.count)]));
+
+// Table state for one companion at full HP.
+const freshCompanion = (c, companion) => ({ current: companionMax(c, companion), temp: 0, max: companionMax(c, companion) });
+
+// Damage takes temporary HP first. Works on anything with { current, temp }.
+function takeDamage(hp, amount) {
+  const absorbed = Math.min(hp.temp, amount);
+  hp.temp -= absorbed;
+  hp.current = Math.max(0, hp.current - (amount - absorbed));
+}
 
 export function defaultState(c) {
   const s = {
@@ -47,6 +57,9 @@ export function defaultState(c) {
   if (c.trance) s.trancePick = '';
   // Hex: the ability whose checks the target makes with Disadvantage ('' until picked).
   if (c.effects?.hex) s.hexAbility = '';
+  // Magic items the character made that exist now: ids from the build.
+  if (c.magicItems) s.items = c.magicItems.items.filter((i) => i.on).map((i) => i.id);
+  if (c.companions) s.companions = Object.fromEntries(c.companions.map((p) => [p.id, freshCompanion(c, p)]));
   return s;
 }
 
@@ -68,9 +81,7 @@ export function reduce(state, action, c) {
 
   switch (action.type) {
     case 'damage': {
-      const absorbed = Math.min(s.hp.temp, action.amount);
-      s.hp.temp -= absorbed;
-      s.hp.current = Math.max(0, s.hp.current - (action.amount - absorbed));
+      takeDamage(s.hp, action.amount);
       return done(null, true);
     }
     case 'heal': {
@@ -121,6 +132,10 @@ export function reduce(state, action, c) {
       s.toggles.moved = false;
       for (const key of effectKeys(c)) s.toggles[key] = false;
       if (c.effects?.hex) s.hexAbility = '';
+      // Companions heal. One at 0 HP stays gone, unless a long rest lets you make it again for free.
+      for (const p of c.companions ?? []) {
+        if (p.restRenews || s.companions[p.id].current > 0) s.companions[p.id] = freshCompanion(c, p);
+      }
       // Remind to export when the loot moved on since the last Backup
       // (or since the starting kit, when there never was one).
       const since = s.backup.mark ?? lootMark(defaultState(c));
@@ -136,6 +151,34 @@ export function reduce(state, action, c) {
     case 'toggleUse':
       s.uses[action.id][action.index] = !s.uses[action.id][action.index];
       return done();
+    case 'toggleItem': {
+      if (s.items.includes(action.id)) {
+        s.items = s.items.filter((id) => id !== action.id);
+        return done(null, true);
+      }
+      if (s.items.length >= c.magicItems.max) return done(`${c.magicItems.max} magic items at most. Turn one off first.`);
+      s.items.push(action.id);
+      // A newly made item that is also a companion starts at full HP.
+      const made = (c.companions ?? []).find((p) => p.item === action.id);
+      if (made) s.companions[made.id] = freshCompanion(c, made);
+      return done(null, true);
+    }
+    case 'companionDamage':
+      takeDamage(s.companions[action.id], action.amount);
+      return done(null, true);
+    case 'companionHeal': {
+      const hp = s.companions[action.id];
+      // At 0 HP it is gone, not hurt: only its own button brings it back.
+      if (hp.current === 0) return done(c.companions.find((p) => p.id === action.id).gone);
+      hp.current = Math.min(hp.max, hp.current + action.amount);
+      return done(null, true);
+    }
+    case 'companionTemp':
+      s.companions[action.id].temp = Math.max(s.companions[action.id].temp, action.amount);
+      return done(null, true);
+    case 'companionRenew':
+      s.companions[action.id] = freshCompanion(c, c.companions.find((p) => p.id === action.id));
+      return done(null, true);
     case 'setBind':
       // Tapping the bound option again clears it.
       s.bind = s.bind === action.bind ? null : action.bind;

@@ -1,6 +1,6 @@
 // The Play tab: everything needed for a turn on one landscape screen.
 import {
-  SKILLS, abilityMod, attackLabel, fillNumbers, climbNow, coldStrikeBonus, hasAdvantage, reachText, speedNow, coverBonus, damageText, fmt, otherAttacks, passive, profBonus,
+  SKILLS, abilityMod, acNow, attackLabel, fillNumbers, itemDamage, climbNow, coldStrikeBonus, hasAdvantage, reachText, speedNow, coverBonus, damageText, fmt, otherAttacks, passive, profBonus,
   rangeText, saveBonus, skillBonus, skillMark, sneakDice, toHit, hexDamage,
 } from './derive.js';
 import { TRANCE_TOOLS, TRANCE_WEAPONS } from './trance-options.js';
@@ -8,7 +8,7 @@ import { TRANCE_TOOLS, TRANCE_WEAPONS } from './trance-options.js';
 // Escape text for HTML. Apostrophes are left alone; attributes always use double quotes.
 export const esc = (value) => String(value).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 
-const ABILITIES = [['str', 'Str'], ['dex', 'Dex'], ['con', 'Con'], ['int', 'Int'], ['wis', 'Wis'], ['cha', 'Cha']];
+export const ABILITIES = [['str', 'Str'], ['dex', 'Dex'], ['con', 'Con'], ['int', 'Int'], ['wis', 'Wis'], ['cha', 'Cha']];
 
 export function chip(action, arg, label, on) {
   return `<button class="chip${on ? ' on' : ''}" data-action="${action}" data-arg="${esc(arg)}" aria-pressed="${Boolean(on)}">${esc(label)}</button>`;
@@ -70,11 +70,11 @@ function hexPick(state) {
 }
 
 // Focus Points and what they buy (the Monk): the point dots, then one line per use.
-function focusPanel(c, useRow) {
+function focusPanel(c, state) {
   const p = c.focusPanel;
   return `<div class="panel" data-box="focus">
       <div class="label">${esc(fillNumbers(c, p.title))}</div>
-      ${c.resources.filter((r) => r.focus).map(useRow).join('')}
+      ${c.resources.filter((r) => r.focus).map(useRow(state)).join('')}
       ${p.items.map((i) => `<div class="label"><b>${esc(i.name)}</b> · ${esc(fillNumbers(c, i.text))}</div>`).join('')}
     </div>`;
 }
@@ -88,6 +88,18 @@ function holdPanel(c) {
     return `<tr>${cols.map((text) => `<${tag}>${esc(fillNumbers(c, text))}</${tag}>`).join('')}</tr>`;
   }).join('')}</tbody></table></div>`;
 }
+
+// Magic items the character makes: tap one on or off. The build sets how many can exist at once.
+function magicItemsPanel(c, state) {
+  const { items, max } = c.magicItems;
+  return `<div class="panel" data-box="items">
+      <div class="label">Magic items · ${state.items.length} of ${max} made</div>
+      <div class="chips">${items.map((i) => chip('item', i.id, i.name, state.items.includes(i.id))).join('')}</div>
+    </div>`;
+}
+
+// One daily use: its name, then a dot per use.
+export const useRow = (state) => (r) => `<div class="row"><span>${esc(r.name)}</span><span class="dots">${dots('use', `${r.id}:`, state.uses[r.id] ?? [], (f) => !f, r.name)}</span></div>${r.note ? `<div class="label">${esc(r.note)}</div>` : ''}`;
 
 // Bonus Actions worth a number at the table. The bonus is worked out from the build.
 function bonusActionPanel(c) {
@@ -107,7 +119,6 @@ export function renderPlay(c, state, ui = {}) {
   const hex = hexDamage(c, t);
   // Spell slots and Focus Points sit in the middle column, the other daily uses in the right one.
   const slots = c.resources.filter((r) => r.slot);
-  const useRow = (r) => `<div class="row"><span>${esc(r.name)}</span><span class="dots">${dots('use', `${r.id}:`, state.uses[r.id] ?? [], (f) => !f, r.name)}</span></div>${r.note ? `<div class="label">${esc(r.note)}</div>` : ''}`;
   const hasAssistedAim = c.resources.some((r) => r.id === 'assistedAim');
   const hitText = `${hasAdvantage(t) ? '2d20 high' : 'd20'} ${fmt(toHit(c, shot, { assistedAim: t.assistedAim }))}`;
   const con = abilityMod(c.abilities.con);
@@ -143,7 +154,7 @@ export function renderPlay(c, state, ui = {}) {
       <div class="row"><span>Failure</span><span class="dots">${dots('death-save', 'failure:', state.deathSaves.failure, (f) => f, 'Death save failure')}</span></div>
     </div>
     <div class="panel stats">
-      ${stat('AC', c.ac + cover)}${stat('Init', fmt(abilityMod(c.abilities.dex)))}${c.effects?.burst ? burstCell(c, t) : stat('Speed', speedNow(c, t))}
+      ${stat('AC', acNow(c, state))}${stat('Init', fmt(abilityMod(c.abilities.dex)))}${c.effects?.burst ? burstCell(c, t) : stat('Speed', speedNow(c, t))}
       ${stat('Prof', fmt(profBonus(c.level)))}${fifthCell}${stat('Passive', passive(c, 'perception'))}
     </div>
     <div class="row tight">${sizeInGrid ? '' : `<span class="label">Size ${c.size}</span>`}<span class="label">${hitDice}</span></div>
@@ -153,7 +164,7 @@ export function renderPlay(c, state, ui = {}) {
     <div class="panel">
       <div class="label">${{ melee: 'Attack', spell: 'Spell' }[shot.kind] ?? 'Shot'} · ${esc(shot.name)}</div>
       <div class="row"><span>To hit</span><span class="hit">${hitText}</span></div>
-      <div class="row"><span>Damage</span><b>${damageText(c, shot, {})}${shot.damageType ? ` ${esc(shot.damageType)}` : ''}${cold ? ` + ${cold} cold` : ''}${hex ? ` + ${esc(hex)}` : ''}</b></div>
+      <div class="row"><span>Damage</span><b>${damageText(c, shot, { bonus: itemDamage(c, state, shot) })}${shot.damageType ? ` ${esc(shot.damageType)}` : ''}${cold ? ` + ${cold} cold` : ''}${hex ? ` + ${esc(hex)}` : ''}</b></div>
       ${shot.sneak ? `<div class="row"><span>Sneak Attack</span><b>+${sneakDice(c)}</b></div>` : ''}
       <div class="label">${shot.rangeLabel ? esc(shot.rangeLabel) : shot.reach ? esc(reachText(c, shot, t)) : rangeText(shot, { assistedAim: t.assistedAim })} · ${esc(fillNumbers(c, shot.note))}</div>
       ${shot.extraLine ? `<div class="label">${esc(fillNumbers(c, shot.extraLine))}</div>` : ''}
@@ -161,20 +172,21 @@ export function renderPlay(c, state, ui = {}) {
     </div>
     <div class="panel">
       <div class="label">${c.keySpells ? 'Key spells' : 'Other attacks'}</div>
-      ${others.map((a) => `<div class="row"><span>${esc(attackLabel(c, a, t))}</span><b>${fmt(toHit(c, a, { assistedAim: t.assistedAim }))} · ${damageText(c, a, { compact: true })}${hex ? `+${esc(hex.split(' ')[0])}` : ''}</b></div>`).join('')}
+      ${others.map((a) => `<div class="row"><span>${esc(attackLabel(c, a, t))}</span><b>${fmt(toHit(c, a, { assistedAim: t.assistedAim }))} · ${damageText(c, a, { compact: true, bonus: itemDamage(c, state, a) })}${hex ? `+${esc(hex.split(' ')[0])}` : ''}</b></div>`).join('')}
       ${(c.keySpells ?? []).map((s) => `<div class="row"><span>${esc(s.name)}</span><b>${esc(fillNumbers(c, s.summary))}</b></div>`).join('')}
     </div>
-    ${c.focusPanel ? focusPanel(c, useRow) : ''}
+    ${c.focusPanel ? focusPanel(c, state) : ''}
     ${c.playBonusActions ? bonusActionPanel(c) : ''}
     ${c.rifle ? `<div class="panel row ammo"><span>Rifle</span><span class="dots">${dots('shot', '', state.shotsFired, (f) => !f, 'Rifle shot')}</span><button data-action="reload" aria-label="Reload from ${state.bullets} spare bullets">Reload · <span id="bullets">${state.bullets}</span></button></div>` : ''}
-    ${slots.length ? `<div class="panel" data-box="slots"><div class="label">Spell slots</div>${slots.map(useRow).join('')}</div>` : ''}
+    ${slots.length ? `<div class="panel" data-box="slots"><div class="label">Spell slots</div>${slots.map(useRow(state)).join('')}</div>` : ''}
+    ${c.magicItems ? magicItemsPanel(c, state) : ''}
     ${c.holdPanel ? messageLine(ui) : '' /* the table fills the right column */}
   </section>
 
   <section class="col">
     <div class="panel">
       <div class="label">Daily uses</div>
-      ${c.resources.filter((r) => !r.slot && !r.focus).map(useRow).join('')}
+      ${c.resources.filter((r) => !r.slot && !r.focus && !r.companion).map(useRow(state)).join('')}
       <div class="row"><span>Inspiration</span>${chip('toggle', 'inspiration', 'Have it', t.inspiration)}</div>
       ${c.playNote ? `<div class="label">${esc(fillNumbers(c, c.playNote))}</div>` : ''}
     </div>

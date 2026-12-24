@@ -6,6 +6,7 @@ import { CHARACTER as SNIPER } from '../js/character.js';
 import { DYME } from '../js/characters/dyme.js';
 import { BARD } from '../js/characters/bard.js';
 import { ZENIK } from '../js/characters/zenik.js';
+import { VICTOR } from '../js/characters/victor.js';
 import { defaultState, reduce, BACKUP_REMINDER, STATE_VERSION } from '../js/state.js';
 import {
   storageKeys, loadState, migrateState, parseBackup, exportBackup, FRESH_SHEET, NOT_SAVING,
@@ -99,7 +100,7 @@ test('the update prompt never interrupts typing', () => {
 });
 
 test('update prompt and fresh-sheet notice on every page', () => {
-  for (const c of [SNIPER, DYME, BARD, ZENIK]) {
+  for (const c of [SNIPER, DYME, BARD, ZENIK, VICTOR]) {
     const fresh = mountFresh({ character: c });
     eq(text(fresh.root, '#message span'), FRESH_SHEET, `${c.name}: fresh notice`);
     const { root, app } = mountFresh({ character: c, storage: savedSheet(c) });
@@ -166,7 +167,7 @@ test('not saving outranks the fresh-sheet notice', () => {
 // Icon-removal warning.
 
 test('Notes warns that removing the icon deletes the saved sheet, on every page', () => {
-  for (const c of [SNIPER, DYME, BARD, ZENIK]) {
+  for (const c of [SNIPER, DYME, BARD, ZENIK, VICTOR]) {
     ok(renderNotes(c, defaultState(c), {}, NOW).includes("Removing the Home Screen icon deletes this sheet's saved data. Export first."), c.name);
   }
 });

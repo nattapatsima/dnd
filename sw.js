@@ -1,6 +1,6 @@
 // Offline cache for every character page. Every publish bumps CACHE together with the
 // buildVersion of every character whose build file changed.
-const CACHE = 'quickstep-v19';
+const CACHE = 'quickstep-v20';
 const ASSETS = [
   './',
   './index.html',
@@ -31,9 +31,26 @@ const ASSETS = [
   './zenik/boot.js',
   './zenik/manifest.webmanifest',
   './js/characters/zenik.js',
+  './victor/',
+  './victor/index.html',
+  './victor/boot.js',
+  './victor/manifest.webmanifest',
+  './js/characters/victor.js',
   './icons/icon-180.png',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/dyme-180.png',
+  './icons/dyme-192.png',
+  './icons/dyme-512.png',
+  './icons/bard-180.png',
+  './icons/bard-192.png',
+  './icons/bard-512.png',
+  './icons/zenik-180.png',
+  './icons/zenik-192.png',
+  './icons/zenik-512.png',
+  './icons/victor-180.png',
+  './icons/victor-192.png',
+  './icons/victor-512.png'
 ];
 
 // On the local dev server, prefer fresh files (falling back to the cache when the server is down).
@@ -59,7 +76,7 @@ self.addEventListener('activate', (event) => {
 
 // Each character page and its offline shell. A page visit that misses the cache gets its own
 // page's shell, never another character's.
-const PAGES = ['./dyme/', './bard/', './zenik/'];
+const PAGES = ['./dyme/', './bard/', './zenik/', './victor/'];
 
 function shellFor(url) {
   const path = new URL(url).pathname;

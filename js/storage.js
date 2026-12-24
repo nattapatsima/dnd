@@ -1,6 +1,6 @@
 // Saving table state on the device, carrying it across updates, and backup files.
 import { defaultState, STATE_VERSION } from './state.js';
-import { resourceMax, tranceChoice } from './derive.js';
+import { companionMax, resourceMax, tranceChoice } from './derive.js';
 
 // Every build saves under its own name, so two characters on one site never share data.
 // The sniper keeps 'quickstep-sheet' so saves made before this change still load.
@@ -101,6 +101,22 @@ export function migrateState(raw, c) {
     s.trancePick = r.trancePick;
   }
   if (c.effects?.hex && ['str', 'dex', 'con', 'int', 'wis', 'cha'].includes(r.hexAbility)) s.hexAbility = r.hexAbility;
+  if (c.magicItems && Array.isArray(r.items)) {
+    const known = c.magicItems.items.map((i) => i.id);
+    s.items = [...new Set(r.items)].filter((id) => known.includes(id)).slice(0, c.magicItems.max);
+  }
+  // Like the character's own HP, a companion's moves with its maximum; one at 0 stays at 0.
+  for (const p of c.companions ?? []) {
+    const old = isObject(r.companions) ? r.companions[p.id] : null;
+    if (!isObject(old) || !isCount(old.current)) continue;
+    const max = companionMax(c, p);
+    const oldMax = isCount(old.max) ? old.max : max;
+    s.companions[p.id] = {
+      current: old.current === 0 ? 0 : clamp(old.current + (max - oldMax), 1, max),
+      temp: isCount(old.temp) ? old.temp : 0,
+      max,
+    };
+  }
   // Gear and coins the player never touched follow the build; anything edited is kept.
   const untouched = (key) => (c.legacyDefaults ?? []).some((d) => same(r[key], d[key]));
   for (const coin of Object.keys(s.coins)) {

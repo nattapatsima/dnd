@@ -77,6 +77,15 @@ export function otherAttacks(c, state) {
 export const coldStrikeBonus = (c, state) => (c.shadowBind && state.bind === 'cold' ? prof(c) : 0);
 export const coverBonus = (c, state) => (c.shadowBind && state.bind === 'cover' && state.toggles.moved ? 2 : 0);
 
+// Magic items the character makes (Victor): the ones that are on, and what they add.
+export const madeItems = (c, state) => (c.magicItems?.items ?? []).filter((i) => state.items.includes(i.id));
+export const acNow = (c, state) => c.ac + coverBonus(c, state) + madeItems(c, state).reduce((n, i) => n + (i.ac ?? 0), 0);
+export const itemDamage = (c, state, attack) => madeItems(c, state).find((i) => i.id === attack.boostedBy)?.damage ?? 0;
+export const attunedCount = (c, state) => madeItems(c, state).filter((i) => i.attune).length;
+
+// A companion's maximum HP follows the character's level.
+export const companionMax = (c, companion) => companion.hp.base + companion.hp.perLevel * c.level;
+
 export const spellAttack = (c) => mod(c, c.spellcasting.ability) + prof(c);
 export const spellDC = (c) => 8 + spellAttack(c);
 
@@ -111,13 +120,14 @@ export function rangeText(attack, { assistedAim = false } = {}) {
   return `${attack.range[0] * k} / ${attack.range[1] * k} ft`;
 }
 
-export function damageText(c, attack, { compact = false } = {}) {
-  const m = mod(c, attack.ability);
+// bonus: a flat extra on the damage roll, such as a magic item's (itemDamage).
+export function damageText(c, attack, { compact = false, bonus = 0 } = {}) {
+  const m = (attack.noModDamage ? Math.min(0, mod(c, attack.ability)) : mod(c, attack.ability)) + bonus;
   const sign = m < 0 ? '−' : '+';
   const dice = [attack.die];
   // No (positive) ability modifier on the damage: the Light extra attack, and cantrips like Starry Wisp.
-  if (attack.noModDamage && m >= 0) return compact ? dice.join('+') : dice.join(' + ');
-  if (attack.cantripDie) dice.push(`${cantripDice(c.level)}${attack.cantripDie}`);
+  if (attack.cantripDie && !attack.noModDamage) dice.push(`${cantripDice(c.level)}${attack.cantripDie}`);
+  if (attack.noModDamage && m === 0) return compact ? dice.join('+') : dice.join(' + ');
   return compact ? `${dice.join('+')}${sign}${Math.abs(m)}` : `${dice.join(' + ')} ${sign} ${Math.abs(m)}`;
 }
 
@@ -151,13 +161,13 @@ export function reachText(c, attack, t) {
 // An attack row's name, with its current reach when it has one.
 export const attackLabel = (c, attack, t) => (attack.reach ? `${attack.name}, ${reachNow(c, attack, t)} ft` : attack.name);
 
-// Builds with spell slots are full casters: they get a Spells tab and a Spell slots panel.
+// Builds with spell slots get a Spells tab and a Spell slots panel.
 export const hasSpellSlots = (c) => c.resources.some((r) => r.slot);
 
 // Fill a build's number placeholders so typed text can never drift from the build. The one legend:
 // {dc} spell save DC · {atk} spell attack · {mod} spellcasting modifier · {mod:cha} any ability modifier
 // {dc:cha} 8 + that ability's modifier + proficiency · {pb} proficiency bonus · {halfpb} half of it, rounded down
-// {13+pb} a number plus proficiency.
+// {13+pb} a number plus proficiency · {10+mod} a number plus the spellcasting modifier · {level} character level.
 export function fillNumbers(c, text) {
   return String(text)
     .replace(/\{dc\}/g, () => String(spellDC(c)))
@@ -168,5 +178,7 @@ export function fillNumbers(c, text) {
     .replace(/\{skill:(\w+)\}/g, (_, id) => fmt(skillBonus(c, id)))
     .replace(/\{halfpb\}/g, () => String(Math.floor(prof(c) / 2)))
     .replace(/\{pb\}/g, () => String(prof(c)))
-    .replace(/\{(\d+)\+pb\}/g, (_, n) => String(Number(n) + prof(c)));
+    .replace(/\{(\d+)\+pb\}/g, (_, n) => String(Number(n) + prof(c)))
+    .replace(/\{(\d+)\+mod\}/g, (_, n) => String(Number(n) + mod(c, c.spellcasting.ability)))
+    .replace(/\{level\}/g, () => String(c.level));
 }

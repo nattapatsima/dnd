@@ -24,8 +24,16 @@ A Character page opened on a device that has no saved Table state for it: full H
 **Effect chip**
 A Play-tab toggle for a per-turn feature (Steady Aim, Lengthened Strike, Burst of Speed). While it is on, the numbers it affects (to-hit, reach, speed) show the changed values. It never spends a daily use, and a Long rest turns it off.
 
+**Companion**
+A creature that fights or helps beside the character (Patch, Soot, the Flying Wonder), with its own hit points in Table state and its stat block in the Build. It has a card on the Companions tab, which only a Build with Companions shows.
+_Avoid_: pet, summon, minion
+
+**Made item**
+A magic item the character creates from a known plan and that exists now. The Build sets the plans and the limit; Table state holds which are made. Its bonus counts only while it is made, and it stays through a Long rest.
+_Avoid_: crafted item, infusion
+
 **Spells tab**
-A full caster's spellbook (a Build with spell slots): spellcasting line on top, then spells grouped by level, each level header showing its slot dots. Builds without slots keep spells on a combined Features and spells tab.
+The spellbook of a Build with spell slots: spellcasting line on top, then spells grouped by level, each level header showing its slot dots. Builds without slots keep spells on a combined Features and spells tab.
 
 **Worked number**
 A number in a Build's text that the sheet calculates from the Build (spell save DC, spell attack, an ability modifier, proficiency) instead of storing it typed, so it can't drift after a level-up.

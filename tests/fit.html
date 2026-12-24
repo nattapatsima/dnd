@@ -31,7 +31,7 @@ const SIZES = [
 const SLACK = 20;
 
 // Every character page is checked at every size.
-const PAGES = [['Sniper', '../index.html'], ['Dyme', '../dyme/index.html'], ['Bard', '../bard/index.html'], ['Zenik', '../zenik/index.html']];
+const PAGES = [['Sniper', '../index.html'], ['Dyme', '../dyme/index.html'], ['Bard', '../bard/index.html'], ['Zenik', '../zenik/index.html'], ['Victor', '../victor/index.html']];
 
 function load(page, width, height) {
   return new Promise((resolve) => {
@@ -109,6 +109,12 @@ for (const [who, page] of PAGES) for (const [width, height] of SIZES) {
     const fits = Math.max(calm, busy, restBusy) + SLACK <= height && wide <= width;
     // The tab bar stays one row of 44 px buttons (the bard has six tabs).
     const tabsOneRow = doc.querySelector('.tabs').getBoundingClientRect().height <= 50;
+    // Companions tab: every button is big enough to tap and nothing runs off the side.
+    const companionsTab = doc.querySelector('[data-action="tab"][data-arg="companions"]');
+    companionsTab?.click();
+    const companionButtons = [...doc.querySelectorAll('.companions button')];
+    const tabSmall = companionButtons.filter((el) => el.getBoundingClientRect().height < 44).length;
+    const tabWide = doc.documentElement.scrollWidth;
     // Notes tab: the backup buttons stay on one line.
     doc.querySelector('[data-action="tab"][data-arg="notes"]').click();
     const importBtn = doc.querySelector('[data-action="import"]');
@@ -120,6 +126,8 @@ for (const [who, page] of PAGES) for (const [width, height] of SIZES) {
     // These two make sure the busiest screen really had the reminder and Reload in it.
     ok(updatePrompt && reloadShown, 'Reload prompt shown in the busiest state');
     ok(smallTargets === 0, `${smallTargets} touch targets under 44 px`);
+    if (who === 'Victor') ok(companionButtons.length > 0, 'Victor has a Companions tab with buttons');
+    if (companionsTab) ok(tabSmall === 0 && tabWide <= width, `Companions tab: ${tabSmall} small buttons, width ${tabWide}`);
     ok(bodyFont >= 16, `body text ${bodyFont} px (needs at least 16 px to read at the table)`);
     ok(labelFont >= 13, `labels ${labelFont} px (needs at least 13 px)`);
     ok(importOneLine, 'Import backup button fits on one line');

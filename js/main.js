@@ -5,7 +5,7 @@ import {
 } from './storage.js';
 import { messageLine, renderPlay } from './render-play.js';
 import {
-  renderChecks, renderFeatures, renderGear, renderHeader, renderNotes, renderSpells,
+  renderChecks, renderCompanions, renderFeatures, renderGear, renderHeader, renderNotes, renderSpells,
 } from './render-tabs.js';
 
 // Hand a backup file to the iPad share sheet when it can take files, otherwise download it.
@@ -56,6 +56,7 @@ export function mount(root, {
       case 'checks': return renderChecks(c, state);
       case 'features': return renderFeatures(c);
       case 'spells': return renderSpells(c, state);
+      case 'companions': return renderCompanions(c, state, ui);
       case 'gear': return renderGear(c, state);
       case 'notes': return renderNotes(c, state, ui, now());
       default: return renderPlay(c, state, ui);
@@ -155,6 +156,21 @@ export function mount(root, {
         dispatch({ type: action, amount });
         return;
       }
+      case 'companion-damage':
+      case 'companion-heal':
+      case 'companion-temp': {
+        const amount = parseAmount(root.querySelector(`[data-companion-amount="${arg}"]`)?.value);
+        if (amount === null) {
+          ui = { ...ui, error: 'Enter an amount first', errorAt: arg };
+          render();
+          return;
+        }
+        const type = { 'companion-damage': 'companionDamage', 'companion-heal': 'companionHeal', 'companion-temp': 'companionTemp' }[action];
+        dispatch({ type, id: arg, amount });
+        return;
+      }
+      case 'companion-renew': dispatch({ type: 'companionRenew', id: arg }); return;
+      case 'item': dispatch({ type: 'toggleItem', id: arg }); return;
       case 'undo':
         if (previous) {
           state = previous;
