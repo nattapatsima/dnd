@@ -87,7 +87,7 @@ test('Zenik: a sheet saved before the new name keeps its table state; a typed na
   const after = JSON.parse(storage.getItem('zenik-sheet/state'));
   eq([after.hp.current, after.coins.gp, after.gear.pack.at(-1)], [11, 42, 'Stolen ledger'], 'table state kept');
   eq(root.querySelector('.title b').textContent, 'Morok Zenovich Nikolov', 'new name on an old save');
-  ok(root.querySelector('#message').textContent.includes('Updated to v7'), 'update notice');
+  ok(root.querySelector('#message').textContent.includes(`Updated to v${c.buildVersion}`), 'update notice');
   const typed = open({ ...before, notes: { ...before.notes, name: 'The Major' } });
   eq(typed.root.querySelector('.title b').textContent, 'The Major', 'typed name');
 });
@@ -119,7 +119,7 @@ test('Zenik: one gear item per line, uses in brackets', () => {
     const name = line.split(' (')[0];
     ok(name === 'Clothing, cold weather' || !name.includes(','), `one item: ${line}`);
   }
-  ok(pack.some((l) => l.startsWith('Perfume ×2 (1 hour: Advantage on Persuasion')), 'perfume use');
+  ok(pack.some((l) => l.startsWith('Perfume ×3 (1 hour: Advantage on Persuasion')), 'perfume use');
   ok(pack.some((l) => l.startsWith('Rope ×2 (')), 'rope bought');
   ok(equipped.some((l) => l.startsWith('Devil Mask (Disadvantage')), 'mask use');
 });
@@ -137,6 +137,9 @@ test("Zenik: an untouched build-1 gear list updates; an edited one is kept", () 
   const build6 = c.legacyDefaults[3].gear;
   ok(!build6.equipped.some((l) => l.startsWith('Dagger')), 'build 6 had no Dagger');
   eq(migrateState(saved(build6), c).gear, c.gearDefaults, 'untouched build 6: new lists');
+  const build7 = c.legacyDefaults[4].gear;
+  ok(['Black Ghost Orchid Seed (', 'Acid ×2 (', 'Perfume ×2 (', 'Petrified eye of a newt (', 'Bit of fleece ('].every((n) => build7.pack.some((l) => l.startsWith(n))), 'build 7 list kept as it was');
+  eq(migrateState(saved(build7), c).gear, c.gearDefaults, 'untouched build 7: new lists');
   const edited = { equipped: old.equipped, pack: [...old.pack, 'Stolen ledger'] };
   eq(migrateState(saved(edited), c).gear.pack.at(-1), 'Stolen ledger', 'edited: kept');
 });

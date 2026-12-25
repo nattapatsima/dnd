@@ -1,7 +1,7 @@
 // Build data for Morok Zenovich Nikolov, codename Zenik, the Hexblood Monk (Warrior of Shadow). Claude edits this on level-ups; the app never does.
 // Every number shown on the sheet must match Characters/Zenik.md.
 export const ZENIK = {
-  buildVersion: 7,
+  buildVersion: 8,
   id: 'zenik',
   // Saves, backups and the storage probe live under this name. Never change it: saved data would be lost.
   storageId: 'zenik-sheet',
@@ -132,15 +132,16 @@ export const ZENIK = {
   ],
   dmRulings: [
     'Matchless Pipe-baton: retractable baton with Light Hammer stats (Light, Thrown 20/60), a Monk weapon',
-    'Hex and Minor Illusion: carried Material components, no Component Pouch (DM to confirm)',
-    'Matchless Pipe lights the Hooded Lantern, no Tinderbox (DM to confirm)',
-    'Boot switchblade: a normal Dagger in a spring sheath made with Tinker\'s Tools (DM to confirm)',
+    'Matchless Pipe lights the Hooded Lantern, no Tinderbox',
+    'Boot switchblade: a normal Dagger in a spring sheath made with Tinker\'s Tools',
+    'Rope: tied with one hand while the other holds the grapple · one check binds both legs',
+    'Fairy Trickster (level 4) and the 2014 items are allowed',
   ],
   // Last line of the abilities box on the Play tab.
   traitsLine: 'Fey · Resistance to psychic · Darkvision 120 ft',
   languages: 'Common, Elvish, Common Sign Language',
   armorWeapons: 'Armor: none · Weapons: simple, martial with the Light property',
-  nextLevel: 'Next level: Monk 4 adds Slow Fall and a feat (plan: Grappler, Dex 18)',
+  nextLevel: 'Next level: Monk 4 adds Slow Fall and a feat (Fairy Trickster, Dex 18)',
 
   // One item per line, its use in brackets (2024 text unless marked 2014).
   gearDefaults: {
@@ -153,9 +154,9 @@ export const ZENIK = {
       'Backpack (holds 30 lb)',
     ],
     pack: [
-      'Black Ghost Orchid Seed (2014 · eaten: Feign Death, 1 hour · unwilling: Con save DC 16)',
+      'Black Ghost Orchid Seed ×2 (2014 · eaten: Feign Death, 1 hour · unwilling: Con save DC 16)',
       'Potion of Healing ×2 (Bonus Action, drink or give within 5 ft: 2d4 + 2)',
-      'Acid ×2 (replaces an attack: 20 ft, Dex save DC 13 or 2d6 acid)',
+      'Acid (replaces an attack: 20 ft, Dex save DC 13 or 2d6 acid)',
       'Oil ×5 (replaces an attack: 20 ft, Dex save DC 13 or oiled, +5 fire if it takes fire within 1 min · Utilize: 5-ft square, lit: 5 fire · lantern: 6 hours)',
       'Net ×2 (replaces an attack: 15 ft, Dex save DC 13 or Restrained · escape: action, DC 10 Athletics, or destroy it: AC 10, 5 HP, immune to bludgeoning, poison and psychic)',
       'Theki Root ×5 (2014 · action: Advantage on saves vs poison for 8 hours)',
@@ -174,13 +175,12 @@ export const ZENIK = {
       'String (10 ft · tripwire with the Bell)',
       'Bell (Utilize: heard 60 ft)',
       'Signal Whistle (Utilize: heard 600 ft)',
-      'Perfume ×2 (1 hour: Advantage on Persuasion to influence an Indifferent Humanoid within 5 ft)',
+      'Perfume ×3 (1 hour: Advantage on Persuasion to influence an Indifferent Humanoid within 5 ft)',
       'Bedroll (auto-succeed on saves vs extreme cold)',
       'Fine Clothes (some events and places admit only people wearing them)',
       'Clothing, cold weather (2014 · while dry: auto-succeed on saves vs extreme cold)',
       'Desert Clothing (no Medium or Heavy armor: auto-succeed on saves vs extreme heat)',
-      'Petrified eye of a newt (Hex component)',
-      'Bit of fleece (Minor Illusion component)',
+      'Component Pouch (Material components for Hex and Minor Illusion)',
     ],
   },
   coinDefaults: { cp: 0, sp: 0, ep: 0, gp: 100, pp: 0 },
@@ -208,8 +208,19 @@ export const ZENIK = {
 };
 
 // Gear lists from earlier builds: a save that still has one exactly gets the new list.
-const olderPack = (pack, changes) => pack.map((line) => changes[line] ?? line);
-const BUILD_5_PACK = olderPack(ZENIK.gearDefaults.pack, {
+const olderPack = (pack, changes) => pack.flatMap((line) => changes[line] ?? line);
+// Build 8 added a second seed, a Perfume and the Component Pouch, and returned one Acid.
+const BUILD_7_PACK = olderPack(ZENIK.gearDefaults.pack, {
+  'Black Ghost Orchid Seed ×2 (2014 · eaten: Feign Death, 1 hour · unwilling: Con save DC 16)':
+    'Black Ghost Orchid Seed (2014 · eaten: Feign Death, 1 hour · unwilling: Con save DC 16)',
+  'Acid (replaces an attack: 20 ft, Dex save DC 13 or 2d6 acid)':
+    'Acid ×2 (replaces an attack: 20 ft, Dex save DC 13 or 2d6 acid)',
+  'Perfume ×3 (1 hour: Advantage on Persuasion to influence an Indifferent Humanoid within 5 ft)':
+    'Perfume ×2 (1 hour: Advantage on Persuasion to influence an Indifferent Humanoid within 5 ft)',
+  'Component Pouch (Material components for Hex and Minor Illusion)':
+    ['Petrified eye of a newt (Hex component)', 'Bit of fleece (Minor Illusion component)'],
+});
+const BUILD_5_PACK = olderPack(BUILD_7_PACK, {
   'Net ×2 (replaces an attack: 15 ft, Dex save DC 13 or Restrained · escape: action, DC 10 Athletics, or destroy it: AC 10, 5 HP, immune to bludgeoning, poison and psychic)':
     'Net ×2 (replaces an attack: 15 ft, Dex save DC 13 or Restrained · escape: action, DC 10 Athletics)',
   'Rope ×2 (Utilize: tie a knot, DC 10 Sleight of Hand · bind a Grappled, Incapacitated or Restrained creature · escape: action, DC 15 Acrobatics, or burst DC 20 Athletics)':
@@ -229,6 +240,7 @@ const BUILD_2_PACK = olderPack(BUILD_5_PACK, {
 });
 // Build 7 added the Dagger.
 const BUILD_6_EQUIPPED = ZENIK.gearDefaults.equipped.filter((line) => !line.startsWith('Dagger ('));
-for (const pack of [BUILD_2_PACK, BUILD_5_PACK, ZENIK.gearDefaults.pack]) {
+for (const pack of [BUILD_2_PACK, BUILD_5_PACK, BUILD_7_PACK]) {
   ZENIK.legacyDefaults.push({ gear: { equipped: BUILD_6_EQUIPPED, pack } });
 }
+ZENIK.legacyDefaults.push({ gear: { equipped: ZENIK.gearDefaults.equipped, pack: BUILD_7_PACK } });
