@@ -14,7 +14,7 @@ test('features tab', () => {
   const h = renderFeatures(c);
   for (const t of ['Wisdom · save DC 13 · spell attack +5 · no spell slots', 'level 1 · action · 30 ft · 1 minute',
     'range doubles (DM: no +1 to hit)', 'Control Flames', 'Guidance', 'Shadow Bind', 'Steady Aim', 'Hunting Rifle (Slow), shortbow (Vex) · change them after a long rest',
-    'Next level: Rogue 4 adds a feat', 'Blessing of the Raven Queen']) ok(h.includes(t), t);
+    'Next level: Rogue 5 adds Sneak Attack 3d6', 'Sharpshooter (feat)', 'no disadvantage at long range', 'Blessing of the Raven Queen']) ok(h.includes(t), t);
 });
 
 test('gear tab', () => {
@@ -25,17 +25,17 @@ test('gear tab', () => {
 
 test('notes tab', () => {
   const h = renderNotes(c, defaultState(c), {});
-  ok(h.includes(`v${c.buildVersion} · level 3`), 'version label');
+  ok(h.includes(`v${c.buildVersion} · level 4`), 'version label');
   ok(h.includes('data-action="export"'), 'export button');
 });
 
-test('play tab level 3 content', () => {
+test('play tab level 4 content', () => {
   const h = renderPlay(c, defaultState(c), {});
   for (const t of [
-    'd20 +5', '2d10 + 3', '+2d6', 'Shadow Bind', 'Trance · Rifle +', '80 / 240 ft · Slow: a hit cuts its speed by 10 ft',
-    'Shot · Hunting Rifle', 'Shortbow, Vex', '+5 · 1d6+3', '+5 · 1d4+3', '<b>120 ft</b>', 'Size M', 'Hit dice 3d8 + 1',
+    'd20 +6', '2d10 + 4', '+2d6', 'Shadow Bind', 'Trance · Rifle +', '80 / 240 ft · Slow: a hit cuts its speed by 10 ft',
+    'Shot · Hunting Rifle', 'Shortbow, Vex', '+6 · 1d6+4', '+6 · 1d4+4', '<b>120 ft</b>', 'Size M', 'Hit dice 4d8 + 1', 'Sharpshooter: ignore half and ¾ cover',
     'Raven Queen teleport', 'Bonus Action: teleport 30 ft, resist all damage', 'Reload · <span id="bullets">15</span>',
-    'Perception +7 ●●', 'save +5 ●',
+    'Perception +7 ●●', 'save +6 ●',
   ]) ok(h.includes(t), t);
   ok(!h.includes('Sneak Attack needs'), 'no Sneak Attack rule line');
   for (const t of ['Status', 'Exhaustion', 'Prone', 'Ferocious']) ok(!h.includes(t), `no ${t}`);
@@ -49,17 +49,17 @@ test('no pending cantrips anywhere', () => {
 test('species traits are the last line of the abilities box', () => {
   const el = document.createElement('div');
   el.innerHTML = renderPlay(c, defaultState(c), {});
-  ok(el.querySelector('[data-box="abilities"]').lastElementChild.textContent.startsWith('Fey Ancestry'));
+  ok(el.querySelector('[data-box="abilities"]').lastElementChild.textContent.startsWith('Sharpshooter: '));
 });
 
 test('toggles change to-hit', () => {
   const s = defaultState(c);
-  ok(renderPlay(c, { ...s, toggles: { ...s.toggles, advantage: true } }, {}).includes('2d20 high +5'), 'advantage');
+  ok(renderPlay(c, { ...s, toggles: { ...s.toggles, advantage: true } }, {}).includes('2d20 high +6'), 'advantage');
   const h = renderPlay(c, { ...s, toggles: { ...s.toggles, assistedAim: true } }, {});
-  ok(h.includes('d20 +5'), 'shot stays +5 with Assisted Aim');
-  ok(h.includes('+5 · 1d6+3'), 'shortbow stays +5');
+  ok(h.includes('d20 +6'), 'shot stays +6 with Assisted Aim');
+  ok(h.includes('+6 · 1d6+4'), 'shortbow stays +6');
   ok(!h.includes('+ 2 cold'), 'no cold damage until Cold strike is on');
-  ok(renderPlay(c, { ...s, bind: 'cold' }, {}).includes('2d10 + 3 + 2 cold'), 'cold bind adds +2 cold');
+  ok(renderPlay(c, { ...s, bind: 'cold' }, {}).includes('2d10 + 4 + 2 cold'), 'cold bind adds +2 cold');
 });
 
 test('Assisted Aim doubles the shot range', () => {
@@ -88,12 +88,12 @@ test('amount field opens the numeric keypad', () => {
   ok(renderPlay(c, defaultState(c), {}).includes('inputmode="numeric"'));
 });
 
-test('Shadow cover after moving: AC 17 and Dex save +7', () => {
+test('Shadow cover after moving: AC 18 and Dex save +8', () => {
   const s = defaultState(c);
   const el = document.createElement('div');
   el.innerHTML = renderPlay(c, { ...s, bind: 'cover', toggles: { ...s.toggles, moved: true } }, {});
-  ok(el.querySelector('.stats').textContent.includes('17'), 'AC 17');
-  ok(el.querySelector('[data-box="abilities"]').textContent.includes('save +7'), 'Dex save +7');
+  ok(el.querySelector('.stats').textContent.includes('18'), 'AC 18');
+  ok(el.querySelector('[data-box="abilities"]').textContent.includes('save +8'), 'Dex save +8');
   ok(el.querySelector('[data-action="toggle"][data-arg="moved"]'), 'Moved chip shown with cover');
   el.innerHTML = renderPlay(c, { ...s, bind: 'cold' }, {});
   ok(!el.querySelector('[data-arg="moved"]'), 'no Moved chip with cold');

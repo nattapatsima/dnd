@@ -87,7 +87,7 @@ test('import rejects a wrong file and keeps state', async () => {
   await importFile(root, '{"app":"other"}');
   eq(text(root, '#message'), 'Not a Phantom Sniper backup file');
   click(root, 'tab', 'play');
-  eq(text(root, '#hp'), '18');
+  eq(text(root, '#hp'), '24');
 });
 
 test('import can be undone', async () => {
@@ -98,7 +98,7 @@ test('import can be undone', async () => {
   await importFile(root, JSON.stringify({ app: 'quickstep-sheet', state: { hp: { current: 2, temp: 0, max: 9 } } }));
   click(root, 'undo');
   click(root, 'tab', 'play');
-  eq(text(root, '#hp'), '18');
+  eq(text(root, '#hp'), '24');
 });
 
 test('import restores a backup', async () => {
@@ -107,7 +107,7 @@ test('import restores a backup', async () => {
   await importFile(root, JSON.stringify({ app: 'quickstep-sheet', state: { hp: { current: 2, temp: 0, max: 21 }, notes: { name: 'Pip', alignment: '', bio: '', session: '' } } }));
   ok(text(root, '#message').startsWith('Backup restored'), 'restored message');
   click(root, 'tab', 'play');
-  eq(text(root, '#hp'), '2');
+  eq(text(root, '#hp'), '8', '19 damage kept');
   ok(root.textContent.includes('Pip'), 'name restored');
 });
 
@@ -115,9 +115,9 @@ test('damage, undo and validation', () => {
   const { root } = mountFresh();
   setAmount(root, '4');
   click(root, 'damage');
-  eq(text(root, '#hp'), '17');
+  eq(text(root, '#hp'), '23');
   click(root, 'undo');
-  eq(text(root, '#hp'), '21');
+  eq(text(root, '#hp'), '27');
   click(root, 'damage');
   eq(text(root, '#error'), 'Enter an amount first');
 });
@@ -132,7 +132,7 @@ test('state is saved after each change', () => {
 test('toggles redraw the shot', () => {
   const { root } = mountFresh();
   click(root, 'toggle', 'advantage');
-  ok(root.textContent.includes('2d20 high +5'));
+  ok(root.textContent.includes('2d20 high +6'));
 });
 
 test('tabs switch the view', () => {
@@ -146,7 +146,7 @@ test('tabs switch the view', () => {
 test('Shadow Bind chips and Trance dropdown', () => {
   const { root, storage } = mountFresh();
   click(root, 'bind', 'cold');
-  ok(root.textContent.includes('2d10 + 3 + 2 cold'), 'cold damage shown');
+  ok(root.textContent.includes('2d10 + 4 + 2 cold'), 'cold damage shown');
   const select = root.querySelector('[data-trance]');
   select.value = 'heavy-crossbow';
   select.dispatchEvent(new Event('change', { bubbles: true }));

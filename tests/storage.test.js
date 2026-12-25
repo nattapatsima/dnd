@@ -56,7 +56,7 @@ test('migration on level-up', () => {
 
 test('first-version saved state keeps its spent hit die', () => {
   const v1 = { ...defaultState(c), stateVersion: 1, hp: { current: 5, temp: 0, max: 9 }, hitDiceSpent: [true] };
-  eq(migrateState(v1, c).hitDiceSpent, { d8: [true, false, false] });
+  eq(migrateState(v1, c).hitDiceSpent, { d8: [true, false, false, false] });
   eq(migrateState(v1, level2).hitDiceSpent, { d8: [true], d10: [false] });
 });
 
@@ -81,7 +81,7 @@ test('parseBackup rejects', () => {
 
 test('parseBackup migrates', () => {
   const s = parseBackup(JSON.stringify({ app: 'quickstep-sheet', state: { hp: { current: 3, temp: 0, max: 21 } } }), c);
-  eq(s.hp.current, 3);
+  eq(s.hp, { current: 9, temp: 0, max: 27 }, '18 damage kept');
   eq(s.bullets, 15);
 });
 
@@ -117,4 +117,11 @@ test('old cold strike toggle becomes the cold bind', () => {
 test('Trance pick survives a reload; unknown picks are dropped', () => {
   eq(migrateState({ ...defaultState(c), trancePick: 'disguise-kit' }, c).trancePick, 'disguise-kit');
   eq(migrateState({ ...defaultState(c), trancePick: 'laser-rifle' }, c).trancePick, '');
+});
+
+test('a level 3 Sniper save keeps its damage, bullets and loot after the level 4 update', () => {
+  const old = { ...defaultState(c), lastSeenBuild: 7, hp: { current: 15, temp: 0, max: 21 }, hitDiceSpent: { d8: [true, false, false] }, bullets: 12, coins: { ...c.coinDefaults, gp: 453 }, gear: { equipped: ['Silver dagger'], pack: ['Yang jade'] } };
+  const s = migrateState(old, c);
+  eq([s.hp, s.hitDiceSpent.d8, s.bullets, s.coins.gp], [{ current: 21, temp: 0, max: 27 }, [true, false, false, false], 12, 453]);
+  eq([s.gear.equipped, s.gear.pack], [['Silver dagger'], ['Yang jade']]);
 });
