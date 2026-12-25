@@ -1,7 +1,7 @@
 // Build data for Morok Zenovich Nikolov, codename Zenik, the Hexblood Monk (Warrior of Shadow). Claude edits this on level-ups; the app never does.
 // Every number shown on the sheet must match Characters/Zenik.md.
 export const ZENIK = {
-  buildVersion: 8,
+  buildVersion: 9,
   id: 'zenik',
   // Saves, backups and the storage probe live under this name. Never change it: saved data would be lost.
   storageId: 'zenik-sheet',
@@ -148,7 +148,7 @@ export const ZENIK = {
     equipped: [
       'Matchless Pipe-baton (Light Hammer: 1d6 + 3 bludgeoning, thrown 20/60 · lights itself)',
       'Dagger (switchblade in the boot: 1d6 + 3 piercing, thrown 20/60)',
-      'Dart ×20 (1d4 + 3 piercing, 20/60)',
+      'Dart ×21 (1d4 + 3 piercing, 20/60)',
       'Devil Mask (Disadvantage on Insight or Investigation checks to discern your identity or intentions)',
       "Traveler's Clothes",
       'Backpack (holds 30 lb)',
@@ -157,7 +157,7 @@ export const ZENIK = {
       'Black Ghost Orchid Seed ×2 (2014 · eaten: Feign Death, 1 hour · unwilling: Con save DC 16)',
       'Potion of Healing ×2 (Bonus Action, drink or give within 5 ft: 2d4 + 2)',
       'Acid (replaces an attack: 20 ft, Dex save DC 13 or 2d6 acid)',
-      'Oil ×5 (replaces an attack: 20 ft, Dex save DC 13 or oiled, +5 fire if it takes fire within 1 min · Utilize: 5-ft square, lit: 5 fire · lantern: 6 hours)',
+      'Oil ×6 (replaces an attack: 20 ft, Dex save DC 13 or oiled, +5 fire if it takes fire within 1 min · Utilize: 5-ft square, lit: 5 fire · lantern: 6 hours)',
       'Net ×2 (replaces an attack: 15 ft, Dex save DC 13 or Restrained · escape: action, DC 10 Athletics, or destroy it: AC 10, 5 HP, immune to bludgeoning, poison and psychic)',
       'Theki Root ×5 (2014 · action: Advantage on saves vs poison for 8 hours)',
       'Wildroot ×2 (2014 · rub on a wound: ends Poisoned)',
@@ -172,7 +172,8 @@ export const ZENIK = {
       'Manacles (Utilize: bind a Grappled, Incapacitated or Restrained creature, DC 13 Sleight of Hand · escape DC 20)',
       'Caltrops ×2 (bags · Utilize: 5-ft square · on entering: Dex save DC 15 or 1 piercing and Speed 0 until its next turn)',
       'Ball Bearings (Utilize: 10-ft square, Dex save DC 10 or Prone)',
-      'String (10 ft · tripwire with the Bell)',
+      'String ×2 (10 ft each · tripwire with the Bell)',
+      'Dice Set (Wis +3 · Utilize: discern whether someone is cheating, DC 10, or win the game, DC 20)',
       'Bell (Utilize: heard 60 ft)',
       'Signal Whistle (Utilize: heard 600 ft)',
       'Perfume ×3 (1 hour: Advantage on Persuasion to influence an Indifferent Humanoid within 5 ft)',
@@ -209,8 +210,13 @@ export const ZENIK = {
 
 // Gear lists from earlier builds: a save that still has one exactly gets the new list.
 const olderPack = (pack, changes) => pack.flatMap((line) => changes[line] ?? line);
+// Build 9 spent the last 3 sp 5 cp: one Oil, String, Dice Set and Dart.
+const BUILD_8_EQUIPPED = ZENIK.gearDefaults.equipped.map((line) => line.replace('Dart ×21 (', 'Dart ×20 ('));
+const BUILD_8_PACK = ZENIK.gearDefaults.pack
+  .filter((line) => !line.startsWith('Dice Set ('))
+  .map((line) => line.replace('Oil ×6 (', 'Oil ×5 (').replace('String ×2 (10 ft each ', 'String (10 ft '));
 // Build 8 added a second seed, a Perfume and the Component Pouch, and returned one Acid.
-const BUILD_7_PACK = olderPack(ZENIK.gearDefaults.pack, {
+const BUILD_7_PACK = olderPack(BUILD_8_PACK, {
   'Black Ghost Orchid Seed ×2 (2014 · eaten: Feign Death, 1 hour · unwilling: Con save DC 16)':
     'Black Ghost Orchid Seed (2014 · eaten: Feign Death, 1 hour · unwilling: Con save DC 16)',
   'Acid (replaces an attack: 20 ft, Dex save DC 13 or 2d6 acid)':
@@ -239,8 +245,10 @@ const BUILD_2_PACK = olderPack(BUILD_5_PACK, {
     'Caltrops ×2 (bags · Utilize: 5-ft square, Dex save DC 15 or 1 piercing and Speed 0)',
 });
 // Build 7 added the Dagger.
-const BUILD_6_EQUIPPED = ZENIK.gearDefaults.equipped.filter((line) => !line.startsWith('Dagger ('));
+const BUILD_6_EQUIPPED = BUILD_8_EQUIPPED.filter((line) => !line.startsWith('Dagger ('));
 for (const pack of [BUILD_2_PACK, BUILD_5_PACK, BUILD_7_PACK]) {
   ZENIK.legacyDefaults.push({ gear: { equipped: BUILD_6_EQUIPPED, pack } });
 }
-ZENIK.legacyDefaults.push({ gear: { equipped: ZENIK.gearDefaults.equipped, pack: BUILD_7_PACK } });
+for (const pack of [BUILD_7_PACK, BUILD_8_PACK]) {
+  ZENIK.legacyDefaults.push({ gear: { equipped: BUILD_8_EQUIPPED, pack } });
+}

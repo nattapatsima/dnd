@@ -140,6 +140,10 @@ test("Zenik: an untouched build-1 gear list updates; an edited one is kept", () 
   const build7 = c.legacyDefaults[4].gear;
   ok(['Black Ghost Orchid Seed (', 'Acid ×2 (', 'Perfume ×2 (', 'Petrified eye of a newt (', 'Bit of fleece ('].every((n) => build7.pack.some((l) => l.startsWith(n))), 'build 7 list kept as it was');
   eq(migrateState(saved(build7), c).gear, c.gearDefaults, 'untouched build 7: new lists');
+  const build8 = c.legacyDefaults[5].gear;
+  ok(build8.equipped.some((l) => l.startsWith('Dart ×20 (')), 'build 8 had 20 Darts');
+  ok(build8.pack.includes('String (10 ft · tripwire with the Bell)') && build8.pack.some((l) => l.startsWith('Oil ×5 (')) && !build8.pack.some((l) => l.startsWith('Dice Set')), 'build 8 list kept as it was');
+  eq(migrateState(saved(build8), c).gear, c.gearDefaults, 'untouched build 8: new lists');
   const edited = { equipped: old.equipped, pack: [...old.pack, 'Stolen ledger'] };
   eq(migrateState(saved(edited), c).gear.pack.at(-1), 'Stolen ledger', 'edited: kept');
 });
